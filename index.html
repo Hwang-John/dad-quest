@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5560">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="출산 퀘스트">
+<title>아빠 출산 준비 퀘스트</title>
+<meta name="description" content="출산 준비 체크리스트를 게임처럼 하나씩 클리어하는 퀘스트 트래커. 미션을 완료하면 경험치와 레벨, 배지를 얻고, 마감일 여정과 출산예정일 D-day, 휴가·휴직 플랜, 주말 점검 기록을 탭으로 본다. 행정 미션에는 2027년 출산·육아 지원 정책 요약과 근거 링크가 붙어 있다. 할 일 앱, 육아 준비 체크리스트, 게이미피케이션 투두와 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0b1519);--card:light-dark(#ffffff,#13232a);--soft:light-dark(#eef3f3,#1a2d35);--ink:light-dark(#13242b,#e8f0f2);--mute:light-dark(#62747b,#91a5ac);--line:light-dark(#e1e9ea,#22363e);--teal:#0f5560;--teal2:light-dark(#0f5560,#3fa3b0);--sun:#ffc94a;--hot:#ef4f6c;--ok:#22a06b;--sh:light-dark(0 1px 2px rgba(15,40,50,.06),0 0 0 transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{min-height:100vh;min-height:100dvh;background:var(--teal);display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 16px 24px;position:relative;overflow:hidden}
+#gate::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(255,201,74,.12);right:-160px;top:-140px}
+#gate::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.05);left:-100px;bottom:-80px}
+.gbox{width:100%;max-width:400px;position:relative;z-index:1}
+.gbrand{color:#fff;text-align:center;margin-bottom:20px}
+.gbrand .logo{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:var(--sun);display:grid;place-items:center}
+.gbrand .logo svg{width:36px;height:36px;color:#13242b}
+.gbrand h1{font-size:30px}
+.gbrand p{margin:6px 0 0;color:#bfe0e4;font-size:15px}
+.gcard{background:var(--card);border-radius:22px;padding:22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.gcard h2{font-size:22px;margin-bottom:4px}
+.gcard .sub{font-size:14px;color:var(--mute);margin:0 0 16px}
+.gv{display:none}.gv.on{display:block}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.fld input{width:100%;font:16px "Noto Sans KR",sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);min-height:50px}
+.fld input:focus{border-color:var(--teal2);background:var(--card)}
+.gbtn{width:100%;border:0;border-radius:14px;background:var(--teal2);color:#fff;font-weight:700;min-height:52px;font-size:16px;margin-top:4px}
+.gbtn:disabled{opacity:.6}
+.gbtn.alt{background:var(--soft);color:var(--ink)}
+.glinks{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
+.glinks button{border:0;background:none;color:var(--teal2);font-size:14px;font-weight:500;padding:8px 0;min-height:40px}
+.gmsg{font-size:14px;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:none}
+.gmsg.err{display:block;background:light-dark(#fde7ec,#3a1720);color:light-dark(#b3203d,#ff9db0)}
+.gmsg.ok{display:block;background:light-dark(#e3f6ec,#123526);color:light-dark(#16794f,#7fe0b0)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gfoot{text-align:center;color:#bfe0e4;font-size:12px;margin-top:16px}
+.code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+</style>
+<div id="gate">
+  <div class="gbox">
+    <div class="gbrand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg></div>
+      <h1>아빠 출산 준비 퀘스트</h1>
+      <p>우리 둘이 함께 하나씩 클리어해요</p>
+    </div>
+    <div class="gcard">
+      <div class="gmsg" id="gmsg" role="alert"></div>
+
+      <div class="gv on" id="g-loading"><h2>불러오는 중</h2><p class="sub">잠시만 기다려 주세요.</p></div>
+
+      <div class="gv" id="g-config"><h2>설정이 필요해요</h2><p class="sub">config.js에 Supabase 주소와 공개 키를 넣어 주세요. README의 2단계를 참고하세요.</p></div>
+
+      <form class="gv" id="g-login" autocomplete="on">
+        <h2>로그인</h2><p class="sub">가족 공간에 들어가려면 로그인하세요.</p>
+        <label class="fld"><span>이메일</span><input type="email" id="li-email" autocomplete="username" required></label>
+        <label class="fld"><span>비밀번호</span><input type="password" id="li-pw" autocomplete="current-password" required></label>
+        <button class="gbtn" type="submit">로그인</button>
+        <div class="glinks"><button type="button" data-go="signup">처음이에요 · 회원가입</button><button type="button" data-go="reset">비밀번호를 잊었어요</button></div>
+      </form>
+
+      <form class="gv" id="g-signup" autocomplete="on">
+        <h2>회원가입</h2><p class="sub">가입 후 메일함에서 인증 링크를 눌러야 로그인할 수 있어요.</p>
+        <label class="fld"><span>이메일</span><input type="email" id="su-email" autocomplete="username" required></label>
+        <label class="fld"><span>비밀번호 (8자 이상, 영문과 숫자 포함)</span><input type="password" id="su-pw" autocomplete="new-password" minlength="8" required></label>
+        <label class="fld"><span>비밀번호 확인</span><input type="password" id="su-pw2" autocomplete="new-password" minlength="8" required></label>
+        <button class="gbtn" type="submit">가입하기</button>
+        <div class="glinks"><button type="button" data-go="login">이미 계정이 있어요 · 로그인</button></div>
+      </form>
+
+      <form class="gv" id="g-reset">
+        <h2>비밀번호 재설정</h2><p class="sub">가입한 이메일로 재설정 링크를 보내드려요.</p>
+        <label class="fld"><span>이메일</span><input type="email" id="rs-email" autocomplete="username" required></label>
+        <button class="gbtn" type="submit">재설정 메일 보내기</button>
+        <div class="glinks"><button type="button" data-go="login">로그인으로 돌아가기</button></div>
+      </form>
+
+      <form class="gv" id="g-newpw">
+        <h2>새 비밀번호 설정</h2><p class="sub">새로 쓸 비밀번호를 입력하세요.</p>
+        <label class="fld"><span>새 비밀번호 (8자 이상, 영문과 숫자 포함)</span><input type="password" id="np-pw" autocomplete="new-password" minlength="8" required></label>
+        <label class="fld"><span>새 비밀번호 확인</span><input type="password" id="np-pw2" autocomplete="new-password" minlength="8" required></label>
+        <button class="gbtn" type="submit">비밀번호 바꾸기</button>
+      </form>
+
+      <div class="gv" id="g-house">
+        <h2>가족 공간 연결</h2><p class="sub">한 사람이 공간을 만들고, 다른 사람은 초대 코드로 들어와요.</p>
+        <form id="hh-join">
+          <label class="fld"><span>초대 코드가 있어요</span><input id="hh-code" class="code" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="예: 3FA9C20B1E" required></label>
+          <button class="gbtn" type="submit">코드로 참여하기</button>
+        </form>
+        <div class="or">또는</div>
+        <form id="hh-create">
+          <label class="fld"><span>새 가족 공간 이름</span><input id="hh-name" maxlength="40" placeholder="예: 우리 가족" autocomplete="off"></label>
+          <button class="gbtn alt" type="submit">새 가족 공간 만들기</button>
+        </form>
+        <div class="glinks"><button type="button" id="hh-logout">다른 계정으로 로그인</button></div>
+      </div>
+    </div>
+    <p class="gfoot">기록은 같은 가족 공간 구성원만 볼 수 있어요.</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+<style>
+.hero{background:var(--teal);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 0;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,201,74,.12)}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+.hero h1{font-size:clamp(26px,6vw,40px)}
+.hero .wk{margin:4px 0 0;color:#bfe0e4;font-size:15px}
+.dd{text-align:right;flex:none}
+.dd b{font-family:Jua;font-weight:400;font-size:clamp(36px,9vw,56px);line-height:1;color:var(--sun);display:block}
+.dd span{font-size:12px;color:#bfe0e4}
+.lvcard{margin-top:18px;background:rgba(255,255,255,.08);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;position:relative;z-index:1}
+.lvb{width:52px;height:52px;border-radius:16px;background:var(--sun);color:#13242b;display:grid;place-items:center;font-family:Jua;font-size:13px;line-height:1;text-align:center}
+.lvb b{display:block;font-size:24px;font-weight:400}
+.lvn{font-family:Jua;font-size:19px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.lvnext{font-size:12px;color:#bfe0e4;margin-top:4px}
+.xp{text-align:right;font-size:12px;color:#bfe0e4}
+.xp b{display:block;font-family:Jua;font-weight:400;font-size:24px;color:#fff;line-height:1}
+.journey{margin-top:16px;padding-bottom:18px;position:relative;z-index:1}
+.jtrack{display:flex;gap:8px;scroll-snap-type:x mandatory;padding-bottom:2px}
+.ms{flex:1 0 108px;scroll-snap-align:start;background:rgba(255,255,255,.07);border-radius:14px;padding:10px;display:grid;gap:4px;border:2px solid transparent}
+.ms .d{font-size:12px;color:#bfe0e4;white-space:nowrap}
+.ms .l{font-family:Jua;font-size:16px;line-height:1.15}
+.ms .p{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.ms .pb{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.ms .pb i{display:block;height:100%;background:var(--sun)}
+.ms.cur{border-color:var(--sun);background:rgba(255,201,74,.14)}
+.ms.ok{background:rgba(34,160,107,.25)}
+.ms.due{background:var(--hot)}
+.ms.due .d{color:#ffe1e7}
+.ms.past:not(.ok){border-color:rgba(239,79,108,.8)}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="htop">
+      <div><h1>아빠 출산 준비 퀘스트</h1><p class="wk" id="wk">임신 주수 계산 중</p></div>
+      <div class="dd"><b id="dd">D-</b><span>예정일 2027.4.5</span></div>
+    </div>
+    <div class="lvcard">
+      <div class="lvb"><div>Lv<b id="lvn">1</b></div></div>
+      <div><div class="lvn" id="lvt">초보 예비아빠</div><div class="bar"><i id="lvbar" style="width:0"></i></div><div class="lvnext" id="lvnext"></div></div>
+      <div class="xp"><b id="xpn">0</b>XP</div>
+    </div>
+    <div class="journey"><div class="jtrack scroll" id="road" aria-label="마감 여정"></div></div>
+  </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px}
+.tab{flex:1;border:0;background:none;padding:12px 6px;min-height:52px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;display:flex;gap:6px;align-items:center;justify-content:center;font-size:15px}
+.tab svg{width:20px;height:20px}
+.tab[aria-selected=true]{color:var(--teal2);border-bottom-color:var(--teal2)}
+@media(max-width:700px){
+ .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+ .tabs .wrap{padding:0 4px}
+ .tab{flex-direction:column;gap:2px;font-size:12px;border-bottom:0;border-top:3px solid transparent;min-height:60px}
+ .tab[aria-selected=true]{border-top-color:var(--teal2)}
+ #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+</style>
+<nav class="tabs" role="tablist" aria-label="화면">
+  <div class="wrap">
+    <button class="tab" role="tab" data-t="quest" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>퀘스트</button>
+    <button class="tab" role="tab" data-t="plan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>휴직 플랜</button>
+    <button class="tab" role="tab" data-t="policy" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>2027 정책</button>
+    <button class="tab" role="tab" data-t="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg>기록·배지</button>
+  </div>
+</nav>
+
+<style>
+main{padding:18px 0 40px}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);border:1px solid var(--line)}
+.sec{margin-top:22px}
+.sech{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sech h2{font-size:22px}
+.sech span{font-size:13px;color:var(--mute)}
+.next{display:flex;gap:14px;align-items:center;background:var(--sun);color:#13242b;border-radius:18px;padding:14px 16px}
+.next .big{font-family:Jua;font-size:30px;line-height:1;flex:none;text-align:center;min-width:64px}
+.next .big small{display:block;font-family:"Noto Sans KR";font-size:12px;font-weight:700}
+.next h2{font-size:20px}
+.next p{margin:2px 0 0;font-size:14px}
+.sync{font-size:12px;color:var(--mute);text-align:right;margin-top:6px}
+.focus{display:grid;gap:8px}
+.chips{display:flex;gap:8px;padding:2px 0 4px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px 6px 8px;min-height:44px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:center}
+.chip small{font-size:12px;color:var(--mute);font-weight:400}
+.chip[aria-pressed=true]{background:var(--teal2);border-color:var(--teal2);color:#fff}
+.chip[aria-pressed=true] small{color:#d4ecef}
+.ring{width:26px;height:26px;flex:none}
+.filters{display:flex;gap:6px;margin:10px 0 2px}
+.filters button{flex:none;border:0;background:var(--soft);border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px;color:var(--mute);font-weight:500}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.catHead{display:flex;align-items:center;gap:10px;margin:24px 0 10px}
+.catHead .dot{width:10px;height:10px;border-radius:3px;background:var(--teal2);flex:none}
+.catHead h3{font-size:20px}
+.catHead .cnt{margin-left:auto;font-size:13px;color:var(--mute);flex:none}
+.hint{font-size:13px;color:var(--mute);margin:-6px 0 10px 20px}
+</style>
+<main>
+<div class="wrap">
+
+<section class="view on" id="v-quest" role="tabpanel" aria-label="퀘스트">
+  <div class="next" id="nextbox"><div class="big" id="nxd">D-</div><div><h2 id="nx">다음 마감</h2><p id="nxs"></p></div></div>
+  <div class="sync" id="sync">저장소 연결 중</div>
+
+  <div class="sec">
+    <div class="sech"><h2>지금 할 미션</h2><span>마감이 가까운 순</span></div>
+    <ul class="list focus" id="focus"></ul>
+  </div>
+
+  <div class="sec">
+    <div class="sech"><h2>전체 퀘스트</h2><span id="allcnt"></span></div>
+    <div class="chips scroll" id="chips" role="toolbar" aria-label="카테고리"></div>
+    <div class="filters scroll" id="filters" role="toolbar" aria-label="보기">
+      <button data-f="todo" aria-pressed="true">남은 미션</button>
+      <button data-f="all" aria-pressed="false">전체</button>
+      <button data-f="flag" aria-pressed="false">아내와 상의</button>
+      <button data-f="info" aria-pressed="false">정책 정보</button>
+      <button data-f="done" aria-pressed="false">클리어</button>
+    </div>
+    <div id="lists"></div>
+  </div>
+
+<style>
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 10px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;box-shadow:var(--sh);transition:opacity .3s,border-color .2s}
+.q.late{border-color:rgba(239,79,108,.5)}
+.q.done{opacity:.6}
+.q.done .tt{text-decoration:line-through;text-decoration-color:var(--ok);text-decoration-thickness:2px}
+.ck{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--soft);display:grid;place-items:center;transition:transform .15s}
+.ck:active{transform:scale(.9)}
+.ck svg{width:22px;height:22px;opacity:0;color:#fff}
+.q.done .ck{background:var(--ok);border-color:var(--ok)}
+.q.done .ck svg{opacity:1}
+.q.pop .ck{animation:pop .4s ease}
+@keyframes pop{40%{transform:scale(1.25)}}
+.body{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;display:block;width:100%}
+.tt{font-weight:500;font-size:15.5px;line-height:1.4;display:block}
+.meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--mute);align-items:center}
+.tag{border-radius:6px;padding:1px 7px;background:var(--soft);font-weight:500;white-space:nowrap}
+.tag.late{background:var(--hot);color:#fff}
+.tag.flag{background:var(--sun);color:#13242b}
+.tag.bonus{background:light-dark(#dff0f2,#173f46);color:var(--teal2)}
+.acts{display:flex}
+.ib{width:42px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:var(--mute)}
+.ib svg{width:20px;height:20px;transition:transform .2s}
+.ib[aria-pressed=true]{color:var(--hot)}
+.ib[aria-expanded=true] svg{transform:rotate(180deg)}
+.memo{grid-column:1/-1;display:none;padding:4px 2px 4px}
+.memo.open{display:block}
+.info{background:var(--soft);border-radius:12px;padding:12px;margin-bottom:10px;font-size:14.5px}
+.info .ih{font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.st{color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:12px}
+.info ul{margin:8px 0;padding-left:18px;display:grid;gap:6px}
+.srcs{display:flex;flex-wrap:wrap;gap:6px}
+.srcs a{font-size:12.5px;color:var(--teal2);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;text-decoration:none}
+.memo label{font-size:12px;color:var(--mute);font-weight:700;display:block;margin-bottom:4px}
+.memo textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.5 "Noto Sans KR",sans-serif;background:var(--card);color:var(--ink);resize:vertical}
+.memo .row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:4px;flex-wrap:wrap}
+.memo .del{border:0;background:none;color:var(--hot);font-size:13px;padding:6px 0;min-height:32px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:24px}
+.add h3{grid-column:1/-1;font-size:18px}
+.add input,.add select{font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px;width:100%}
+.add input{grid-column:1/-1}
+.add button{border:0;background:var(--teal2);color:#fff;border-radius:12px;padding:0 18px;min-height:48px;font-weight:700}
+.empty{padding:28px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:16px}
+.empty b{display:block;font-family:Jua;font-weight:400;font-size:22px;color:var(--ink);margin-bottom:4px}
+</style>
+  <form class="add card" id="addf">
+    <h3>스스로 찾은 미션 추가 <span style="font-family:'Noto Sans KR';font-size:13px;color:var(--mute)">클리어하면 +15XP</span></h3>
+    <input id="addt" placeholder="예: 아기 이름 도장 만들기" aria-label="미션 이름" required>
+    <select id="addc" aria-label="카테고리"></select>
+    <button type="submit">추가</button>
+  </form>
+</section>
+
+<style>
+.plan{list-style:none;margin:0;padding:0;position:relative}
+.plan::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:var(--line)}
+.plan li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.plan .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:Jua;font-size:15px;color:#fff;z-index:1}
+.plan h3{font-size:19px}
+.plan .when{font-size:14px;font-weight:700;color:var(--teal2);margin-top:2px}
+.plan p{margin:6px 0 0;font-size:15px}
+.plan .why{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.plan .why span{font-size:12.5px;background:var(--soft);border-radius:8px;padding:3px 8px}
+.ybar{margin:6px 0 4px}
+.yrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;font-size:12px;color:var(--mute);margin:6px 0}
+.ytrack{position:relative;height:22px;background:var(--soft);border-radius:8px}
+.ytrack i{position:absolute;top:0;bottom:0;border-radius:6px}
+.note{margin-top:14px;font-size:14px;background:light-dark(#fff6dc,#2a2610);border-radius:14px;padding:12px 14px}
+.note b{display:block;margin-bottom:2px}
+</style>
+<section class="view" id="v-plan" role="tabpanel" aria-label="휴직 플랜">
+  <div class="sech"><h2>휴가·휴직 타이밍</h2><span>출산 4월 5일 · 조리원 2주 가정</span></div>
+  <div class="card">
+    <div class="ybar" aria-label="연도별 사용 시기">
+      <div class="yrow"><span>2027</span><div class="ytrack"><i style="left:25%;width:2%;background:var(--ink)"></i><i style="left:30%;width:25%;background:var(--hot)"></i></div></div>
+      <div class="yrow"><span>2028</span><div class="ytrack"><i style="left:8.3%;width:25%;background:var(--teal2)"></i></div></div>
+      <div class="yrow"><span>2034</span><div class="ytrack"><i style="left:16.6%;width:50%;background:var(--sun)"></i></div></div>
+      <div class="yrow"><span></span><div style="display:flex;justify-content:space-between;font-size:11px"><span>1월</span><span>4월</span><span>7월</span><span>10월</span><span>12월</span></div></div>
+    </div>
+  </div>
+  <ol class="plan card sec" style="padding-top:18px">
+    <li><div class="n" style="background:var(--ink)">5일</div><div><h3>출산휴가 5일</h3><div class="when">출산일부터 연속 · 4월 5일 전후</div><p>진통부터 입원, 퇴원, 조리원 입소까지 곁을 지켜요. 조리원에 있는 2주 동안은 출근하고 퇴근 후에 들러요.</p><div class="why"><span>입원 수속</span><span>보호자 역할</span><span>출생신고 준비</span></div></div></li>
+    <li><div class="n" style="background:var(--hot)">1차</div><div><h3>육아휴직 3개월</h3><div class="when">2027년 4월 말 ~ 7월 말 · 조리원 퇴소 다음 날부터</div><p>밤수유와 잦은 기저귀, 엄마 몸 회복이 겹치는 가장 힘든 시기예요. 1~3개월차는 급여 상한도 가장 높아요.</p><div class="why"><span>신생아 밤수유 교대</span><span>예방접종 동행</span><span>산후도우미 기간과 겹침</span></div></div></li>
+    <li><div class="n" style="background:var(--teal2)">2차</div><div><h3>육아휴직 3개월</h3><div class="when">2028년 2월 ~ 4월 · 생후 10~13개월</div><p>3월 어린이집 입소 적응과 아내 복직 시기를 함께 받쳐줘요. 1·2차가 모두 생후 18개월 안에 들어가요.</p><div class="why"><span>어린이집 적응</span><span>아내 복직 지원</span><span>6+6 혜택 범위</span></div></div></li>
+    <li style="padding-bottom:0"><div class="n" style="background:var(--sun);color:#13242b">3차</div><div><h3>육아휴직 6개월</h3><div class="when">2034년 3월 ~ 8월 · 초등 1학년 1학기</div><p>하교가 일러 돌봄 공백이 가장 큰 시기예요. 육아휴직은 초등 2학년까지 쓸 수 있어요.</p><div class="why"><span>초등 입학 적응</span><span>방과 후 공백</span></div></div></li>
+  </ol>
+  <div class="note"><b>6+6 부모육아휴직제를 챙기세요</b>아내도 아기가 생후 18개월(2028년 10월 5일)이 되기 전에 육아휴직을 쓰면, 각자 첫 6개월의 월 상한이 250·250·300·350·400·450만 원으로 올라가요. 아내가 더 일찍 복직한다면 2차를 아내 복직 직후로 옮기세요.</div>
+  <div class="note" style="background:var(--soft)"><b>회사 규정 확인하기</b>법으로는 배우자 출산휴가가 20일이고, 출산휴가와 육아휴직 모두 4번까지 나눠 쓸 수 있어요. 20일을 쓸 수 있다면 조리원 퇴소 날과 산후도우미가 끝나는 주에도 나눠 쓸 수 있어요.</div>
+  <div class="sec"><div class="sech"><h2>플랜 미션</h2><span id="plancnt"></span></div><ul class="list" id="planlist"></ul></div>
+</section>
+
+<style>
+.pol{display:grid;gap:10px}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.pc .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:Jua;font-size:13px;color:#fff;text-align:center;line-height:1.1}
+.pc h3{font-size:18px}
+.pc p{margin:4px 0 0;font-size:14.5px}
+.pc .amt{font-family:Jua;font-size:22px;color:var(--teal2);margin-top:2px}
+.btn{border:0;background:var(--teal2);color:#fff;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:700;width:100%;margin-top:14px}
+</style>
+<section class="view" id="v-policy" role="tabpanel" aria-label="2027 정책">
+  <div class="sech"><h2>2027년 용인 출산 가정이 받는 것</h2><span>2026년 12월 20일 확인</span></div>
+  <div class="pol">
+    <div class="card pc"><div class="ic" style="background:var(--hot)">지금</div><div><h3>용인시 임신지원금</h3><div class="amt">50만 원</div><p>1월 1일 이후에 신청하면 30만 원이 아니라 50만 원이에요. 출산 전에 신청해야 하니 1월 초에 바로 하세요.</p></div></div>
+    <div class="card pc"><div class="ic" style="background:var(--teal2)">출생</div><div><h3>아이맞이지원금</h3><div class="amt">첫째 1,000만 원</div><p>첫만남이용권과 부모급여를 합친 현금 지원이에요. 1년 동안 분기마다 나눠 받아요. 4월생은 기존 제도로 먼저 받고 7월 시행 때 차액을 정산해요.</p></div></div>
+    <div class="card pc"><div class="ic" style="background:var(--teal2)">매달</div><div><h3>아동기본수당</h3><div class="amt">월 20만 원 + 30만 원</div><p>기본 월 20만 원에, 0~1세를 어린이집 없이 집에서 키우면 가정보육 가산금 월 30만 원이 더해져요.</p></div></div>
+    <div class="card pc"><div class="ic" style="background:var(--ink)">아빠</div><div><h3>배우자 출산전후휴가</h3><div class="amt">2월 14일부터</div><p>출산예정일 50일 전부터 출산 후 120일까지 쓸 수 있어요. 법정 20일, 4번까지 나눠 쓸 수 있어요.</p></div></div>
+    <div class="card pc"><div class="ic" style="background:#c98a00">미정</div><div><h3>경기도 산후조리비</h3><div class="amt">50만 원 (미확정)</div><p>2027년생 지원은 아직 확정 전이에요. 예산은 6월생까지 잡혀 있어서 4월생은 받을 가능성이 높아요.</p></div></div>
+  </div>
+  <button class="btn" id="gopol">정책 정보가 있는 미션 모두 보기</button>
+  <p class="sync" style="text-align:left;margin-top:10px">아이맞이지원금과 아동기본수당은 아동수당법 개정과 시행 공고가 남아 있어요. 미확정 항목은 1~2월에 다시 확인하세요. 각 미션의 근거 링크는 미션을 눌러서 볼 수 있어요.</p>
+</section>
+
+<style>
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.wkb{border:1px solid var(--line);background:var(--soft);border-radius:12px;min-height:54px;font-size:11px;line-height:1.2;padding:4px;color:var(--mute)}
+.wkb b{display:block;font-size:14px;color:var(--ink)}
+.wkb.on{background:var(--ok);border-color:var(--ok);color:#e2f7ec}
+.wkb.on b{color:#fff}
+.wkb.now{border:2px solid var(--hot)}
+.wkb:disabled{opacity:.45;cursor:default}
+.cta{width:100%;border:0;border-radius:14px;background:var(--hot);color:#fff;font-weight:700;min-height:52px;margin-top:12px;font-size:16px}
+.cta.did{background:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-family:Jua;font-weight:400;font-size:28px;line-height:1.1;color:var(--teal2)}
+.stat span{font-size:12px;color:var(--mute)}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.b{text-align:center;font-size:12px;line-height:1.3;color:var(--mute)}
+.b .m{width:56px;height:56px;margin:0 auto 6px;border-radius:18px;border:2px dashed var(--line);display:grid;place-items:center;font-family:Jua;font-size:20px;color:var(--line)}
+.b.on{color:var(--ink)}
+.b.on .m{border:0;background:var(--sun);color:#13242b;box-shadow:0 4px 0 #e0a92a}
+.rules{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+</style>
+<section class="view" id="v-log" role="tabpanel" aria-label="기록·배지">
+<style>
+.fam{display:grid;gap:12px}
+.fam .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fam h2{font-size:22px}
+.fam .who{font-size:13px;color:var(--mute)}
+.inv{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:10px 12px;flex-wrap:wrap}
+.inv b{font-size:20px;flex:1}
+.inv small{display:block;width:100%;font-size:12px;color:var(--mute)}
+.sbtn{border:0;border-radius:10px;background:var(--teal2);color:#fff;font-weight:700;padding:0 14px;min-height:40px;font-size:14px}
+.sbtn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sbtn.danger{background:none;color:var(--hot);border:1px solid var(--line)}
+</style>
+<div class="card fam" style="margin-bottom:16px">
+  <div class="top"><div><h2 id="fam-name">가족 공간</h2><div class="who" id="fam-who"></div></div><button class="sbtn danger" id="logout">로그아웃</button></div>
+  <div class="inv"><span style="font-size:13px;font-weight:700;color:var(--mute)">초대 코드</span><b class="code" id="fam-code">··········</b><button class="sbtn ghost" id="fam-copy">복사</button><button class="sbtn ghost" id="fam-regen" hidden>새 코드</button><small id="fam-exp"></small></div>
+</div>
+
+  <div class="stats"><div class="stat"><b id="s1">0</b><span>클리어한 미션</span></div><div class="stat"><b id="s2">0</b><span>주말 점검</span></div><div class="stat"><b id="s3">0</b><span>메모 남긴 미션</span></div></div>
+  <div class="card sec">
+    <div class="sech"><h2>주말 점검</h2><span id="wkinfo"></span></div>
+    <div class="weeks" id="weeks"></div>
+    <button class="cta" id="wkbtn">이번 주말 점검 완료 +20XP</button>
+  </div>
+  <div class="card sec"><div class="sech"><h2>배지</h2><span id="bcnt"></span></div><div class="bdg" id="bdg"></div></div>
+  <div class="card sec">
+    <div class="sech"><h2>아내와의 약속</h2></div>
+    <ol class="rules">
+      <li>먼저 물어보기 전에 스스로 알아보고 진행 상황 공유하기</li>
+      <li>제품은 가격, 장단점, 구매처까지 비교해서 상의하기</li>
+      <li>행정 업무는 신청 기간, 방법, 필요 서류까지 정리하기 (2027년 기준)</li>
+      <li>물건은 구매뿐 아니라 조립, 세척, 설치까지 책임지기</li>
+      <li>출산 후 하나하나 알려주지 않아도 되도록 미리 공부하기</li>
+      <li>매주 주말에 함께 준비 상황 점검하기</li>
+    </ol>
+  </div>
+</section>
+
+</div>
+</main>
+
+</div>
+<style>
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-160%);visibility:hidden;background:var(--ink);color:var(--card);padding:12px 20px;border-radius:16px;font-family:Jua;font-size:19px;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;z-index:30;width:max-content;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:29}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx"></canvas>
+
+<script src="vendor/supabase-2.120.1.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
