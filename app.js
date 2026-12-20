@@ -95,19 +95,21 @@ const dlLabel=dl=>{if(!DL[dl])return '출산 후';const [,m,d]=DL[dl].split('-')
 function row(q,ctx){
   const st=S.m[q.id]||{},d=!!st.d,late=isLate(q),c=CATS.find(x=>x.id===q.cat),key=ctx+q.id,open=openMemo.has(key);
   const memo=st.memo||'',inf=INFO[q.id];
+  const pr=typeof PROD!=='undefined'?PROD[q.id]:null;
+  const prodHtml=pr?`<div class="prod"><div class="ih"><span class="st" style="background:var(--teal2)">추천 제품</span>맘맘 국민템 랭킹 · ${PROD_CHECKED} 확인</div>${pr.p.length?`<ul class="plist">${pr.p.map(r=>`<li><span class="pk">${esc(r[0])}</span><b>${esc(r[1])}</b>${r[2]?`<span class="pp">${esc(r[2])}</span>`:''}${r[3]?`<small>${esc(r[3])}</small>`:''}</li>`).join('')}</ul>`:''}<p class="ptip">${esc(pr.tip)}</p>${pr.src.length?`<div class="srcs">${pr.src.map(k=>`<a href="${PSRC[k][1]}" target="_blank" rel="noopener noreferrer">${esc(PSRC[k][0])} ↗</a>`).join('')}</div>`:''}</div>`:'';
   const infoHtml=inf?`<div class="info"><div class="ih"><span class="st" style="background:${ST[inf.s][1]}">${ST[inf.s][0]}</span>${CHECKED} 확인</div><ul>${inf.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="srcs">${inf.src.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])} ↗</a>`).join('')}</div></div>`:'';
   return `<li class="q${d?' done':''}${late?' late':''}" data-id="${q.id}" data-k="${key}">
 <button class="ck" data-a="ck" aria-label="${esc(q.title)} ${d?'완료 취소':'완료하기'}" aria-pressed="${d}">${IC.ck}</button>
-<button class="body" data-a="memo" aria-expanded="${open}"><span class="tt">${esc(q.title)}</span><span class="meta">${ctx!=='l'&&c?`<span>${c.name}</span>`:''}<span class="tag${late?' late':''}">${late?'마감 지남 · ':''}${dlLabel(q.dl)}</span>${inf?`<span class="st" style="background:${ST[inf.s][1]}">${ST[inf.s][0]}</span>`:''}${q.bonus?`<span class="tag bonus">${q.custom?'내가 추가':'추가 제안'} +15</span>`:''}${st.f?'<span class="tag flag">상의 필요</span>':''}${memo?'<span class="tag">메모</span>':''}</span></button>
+<button class="body" data-a="memo" aria-expanded="${open}"><span class="tt">${esc(q.title)}</span><span class="meta">${ctx!=='l'&&c?`<span>${c.name}</span>`:''}<span class="tag${late?' late':''}">${late?'마감 지남 · ':''}${dlLabel(q.dl)}</span>${inf?`<span class="st" style="background:${ST[inf.s][1]}">${ST[inf.s][0]}</span>`:''}${pr?'<span class="tag bonus">추천 제품</span>':''}${q.bonus?`<span class="tag bonus">${q.custom?'내가 추가':'추가 제안'} +15</span>`:''}${st.f?'<span class="tag flag">상의 필요</span>':''}${memo?'<span class="tag">메모</span>':''}</span></button>
 <div class="acts"><button class="ib" data-a="flag" aria-pressed="${!!st.f}" aria-label="아내와 상의 필요 표시">${st.f?IC.flagOn:IC.flag}</button><button class="ib" data-a="memo" aria-expanded="${open}" aria-label="자세히 보기">${IC.chev}</button></div>
-<div class="memo${open?' open':''}">${infoHtml}<label for="t-${key}">내 메모</label><textarea id="t-${key}" data-a="memo-t" placeholder="${esc(c?.ph||'메모')}">${esc(memo)}</textarea><div class="row"><span>입력하면 자동 저장돼요</span>${q.custom?'<button class="del" data-a="del">이 미션 삭제</button>':''}</div></div>
+<div class="memo${open?' open':''}">${prodHtml}${infoHtml}<label for="t-${key}">내 메모</label><textarea id="t-${key}" data-a="memo-t" placeholder="${esc(c?.ph||'메모')}">${esc(memo)}</textarea><div class="row"><span>입력하면 자동 저장돼요</span>${q.custom?'<button class="del" data-a="del">이 미션 삭제</button>':''}</div></div>
 </li>`;
 }
 const sortQ=(a,b)=>ORDER.indexOf(a.dl)-ORDER.indexOf(b.dl)||a.n-b.n;
 function renderLists(){
   if(document.activeElement?.dataset?.a==='memo-t'){pend=true;return}
   pend=false;
-  const L=all(),ok=q=>filt==='all'||(filt==='todo'&&!isDone(q.id))||(filt==='done'&&isDone(q.id))||(filt==='flag'&&S.m[q.id]?.f)||(filt==='info'&&INFO[q.id]);
+  const L=all(),ok=q=>filt==='all'||(filt==='todo'&&!isDone(q.id))||(filt==='done'&&isDone(q.id))||(filt==='flag'&&S.m[q.id]?.f)||(filt==='info'&&INFO[q.id])||(filt==='prod'&&typeof PROD!=='undefined'&&PROD[q.id]);
   $('focus').innerHTML=L.filter(q=>!isDone(q.id)&&q.dl!=='after').sort(sortQ).slice(0,4).map(q=>row(q,'f')).join('')||'<li class="empty"><b>지금 급한 미션이 없어요</b>출산 전 준비를 모두 끝냈어요!</li>';
   let h='';
   for(const c of CATS){
@@ -116,7 +118,7 @@ function renderLists(){
     if(!qs.length)continue;
     h+=`<div class="catHead"><i class="dot"${c.bonus?' style="background:var(--sun)"':''}></i><h3>${c.name}</h3><span class="cnt">${all_.filter(q=>isDone(q.id)).length}/${all_.length}</span></div><p class="hint">${c.hint}</p><ul class="list">${qs.map(q=>row(q,'l')).join('')}</ul>`;
   }
-  const msg={todo:['모두 클리어!','이 카테고리의 미션을 다 끝냈어요.'],flag:['상의할 미션이 없어요','깃발을 누르면 여기에 모여요.'],done:['아직 클리어한 미션이 없어요','첫 미션을 클리어해 보세요!'],info:['정책 정보가 있는 미션이 없어요',''],all:['미션이 없어요','']}[filt];
+  const msg={todo:['모두 클리어!','이 카테고리의 미션을 다 끝냈어요.'],flag:['상의할 미션이 없어요','깃발을 누르면 여기에 모여요.'],done:['아직 클리어한 미션이 없어요','첫 미션을 클리어해 보세요!'],info:['정책 정보가 있는 미션이 없어요',''],prod:['추천 제품이 있는 미션이 없어요',''],all:['미션이 없어요','']}[filt];
   $('lists').innerHTML=h||`<div class="empty"><b>${msg[0]}</b>${msg[1]}</div>`;
   const P=L.filter(q=>q.cat==='h').sort(sortQ);
   $('planlist').innerHTML=P.map(q=>row(q,'p')).join('');
