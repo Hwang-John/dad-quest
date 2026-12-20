@@ -125,11 +125,31 @@ function renderChips(){
 }
 const IC={flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',flagOn:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',ck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'};
 const dlLabel=dl=>{if(!DL[dl])return '출산 후';const [,m,d]=DL[dl].split('-'),dk=days(DL[dl]);return `${+m}/${+d}까지${dk>=0&&dk<=14?' · D-'+dk:''}`};
+const PICON={
+ seat:'<path d="M8 24C8 14 15 8 24 8s16 6 16 16"/><path d="M11 22h6v4c0 3 2 5 5 5h18v3a5 5 0 0 1-5 5H22c-6 0-11-5-11-11z"/><path d="M14 43h22"/>',
+ stroller:'<path d="M24 8v14h16A16 16 0 0 0 24 8z"/><path d="M8 14h4l4 14h22"/><path d="M14 22h26v2a8 8 0 0 1-8 8H20"/><circle cx="16" cy="38" r="4"/><circle cx="34" cy="38" r="4"/>',
+ crib:'<rect x="7" y="12" width="34" height="22" rx="2"/><path d="M7 40V12M41 40V12M14 12v22M20 12v22M26 12v22M32 12v22"/><path d="M7 26h34"/>',
+ table:'<rect x="7" y="14" width="34" height="8" rx="3"/><path d="M10 22v18M38 22v18M10 32h28"/><path d="M14 14c2-4 6-5 10-5s8 1 10 5"/>',
+ bin:'<path d="M12 16h24l-2 24a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z"/><path d="M9 16h30M19 16v-4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/><path d="M20 23v13M28 23v13"/>',
+ diaper:'<path d="M7 14h34v6c0 10-7 18-17 18S7 30 7 20z"/><path d="M7 20c6 0 10 4 11 9M41 20c-6 0-10 4-11 9"/><path d="M14 14v5M34 14v5"/>',
+ bottle:'<path d="M21 6h6l1 6h-8z"/><rect x="17" y="12" width="14" height="5" rx="1"/><path d="M18 17h12l1 4v18a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V21z"/><path d="M23 26h8M23 32h8"/>',
+ steam:'<rect x="8" y="20" width="32" height="20" rx="4"/><path d="M8 26h32"/><circle cx="34" cy="33" r="2"/><path d="M17 15c-2-2 2-4 0-7M24 15c-2-2 2-4 0-7M31 15c-2-2 2-4 0-7"/>',
+ brush:'<path d="M24 26v16"/><rect x="18" y="6" width="12" height="20" rx="6"/><path d="M18 12h-3M18 17h-3M18 22h-3M30 12h3M30 17h3M30 22h3"/>',
+ kettle:'<path d="M12 18h22v18a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z"/><path d="M34 22h3a4 4 0 0 1 0 8h-3"/><path d="M12 22l-5-4M16 18c0-5 3-8 7-8s7 3 7 8"/><path d="M19 30h8"/>',
+ tub:'<path d="M6 22h36v4a12 12 0 0 1-12 12H18A12 12 0 0 1 6 26z"/><path d="M13 38l-2 4M35 38l2 4"/><circle cx="16" cy="14" r="3"/><circle cx="25" cy="11" r="2"/><circle cx="31" cy="16" r="2.5"/>',
+ thermo:'<path d="M20 30V10a4 4 0 0 1 8 0v20a8 8 0 1 1-8 0z"/><circle cx="24" cy="36" r="3"/><path d="M24 33V18M31 14h4M31 20h4M31 26h4"/>',
+ nose:'<path d="M21 21l1-13h4l1 13"/><path d="M24 21c-7 0-11 5-11 11s4 10 11 10 11-4 11-10-4-11-11-11z"/><path d="M19 30c1-2 3-3 5-3"/>',
+ soap:'<path d="M17 14h14v4l4 5v16a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V23l4-5z"/><rect x="20" y="7" width="8" height="7" rx="1"/><path d="M28 9h6"/><path d="M18 28h12M18 34h12"/>',
+ swaddle:'<circle cx="24" cy="13" r="6"/><path d="M16 22c2-2 5-3 8-3s6 1 8 3c4 6 2 18-8 20-10-2-12-14-8-20z"/><path d="M17 26l14 6M31 26l-14 10"/>',
+ box:'<path d="M8 16l16-8 16 8v16l-16 8-16-8z"/><path d="M8 16l16 8 16-8M24 24v16"/>'
+};
+const PICON_OF={b1:'seat',b2:'stroller',b3:'crib',b4:'crib',b5:'table',b6:'bin',b7:'diaper',b8:'bottle',b9:'steam',b10:'brush',b11:'kettle',b12:'tub',b13:'thermo',b14:'box',b15:'nose',b16:'soap',b17:'box',b18:'thermo',b19:'swaddle',b20:'swaddle'};
+const picon=id=>`<span class="pic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${PICON[PICON_OF[id]]||PICON.box}</svg></span>`;
 function row(q,ctx){
   const st=S.m[q.id]||{},d=!!st.d,late=isLate(q),c=CATS.find(x=>x.id===q.cat),key=ctx+q.id,open=openMemo.has(key);
   const memo=st.memo||'',inf=INFO[q.id];
   const pr=typeof PROD!=='undefined'?PROD[q.id]:null;
-  const prodHtml=pr?`<div class="prod"><div class="ih"><span class="st" style="background:var(--teal2)">추천 제품</span>맘맘 국민템 랭킹 · ${PROD_CHECKED} 확인</div>${pr.p.length?`<ul class="plist">${pr.p.map(r=>`<li><span class="pk">${esc(r[0])}</span><b>${esc(r[1])}</b>${r[2]?`<span class="pp">${esc(r[2])}</span>`:''}${r[3]?`<small>${esc(r[3])}</small>`:''}</li>`).join('')}</ul>`:''}<p class="ptip">${esc(pr.tip)}</p>${pr.src.length?`<div class="srcs">${pr.src.map(k=>`<a href="${PSRC[k][1]}" target="_blank" rel="noopener noreferrer">${esc(PSRC[k][0])} ↗</a>`).join('')}</div>`:''}</div>`:'';
+  const prodHtml=pr?`<div class="prod"><div class="ih"><span class="st" style="background:var(--teal2)">추천 제품</span>맘맘 국민템 랭킹 · ${PROD_CHECKED} 확인</div>${pr.p.length?`<ul class="plist">${pr.p.map(r=>`<li>${picon(q.id)}<span class="pk">${esc(r[0])}</span><b>${esc(r[1])}</b>${r[2]?`<span class="pp">${esc(r[2])}</span>`:''}${r[3]?`<small>${esc(r[3])}</small>`:''}</li>`).join('')}</ul>`:''}<p class="ptip">${esc(pr.tip)}</p>${pr.src.length?`<div class="srcs">${pr.src.map(k=>`<a href="${PSRC[k][1]}" target="_blank" rel="noopener noreferrer">${esc(PSRC[k][0])} ↗</a>`).join('')}</div>`:''}</div>`:'';
   let locHtml='';
   if(inf&&inf.rk){
     const loc=dedupe(BEN.filter(b=>b.scope!=='national'&&inf.rk.test(b.name)));
