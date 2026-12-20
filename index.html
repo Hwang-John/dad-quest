@@ -51,31 +51,37 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 .gcard .sub{font-size:14px;color:var(--mute);margin:0 0 16px}
 .gv{display:none}.gv.on{display:block}
 .fld{display:block;margin-bottom:12px}
+.fld small{font-weight:400}
 .fld span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
-.fld input{width:100%;font:16px "Noto Sans KR",sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);min-height:50px}
+.fld input{width:100%;font:16px "Noto Sans KR",sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);min-height:44px;line-height:1.3}
 .fld input:focus{border-color:var(--teal2);background:var(--card)}
-.gbtn{width:100%;border:0;border-radius:14px;background:var(--teal2);color:#fff;font-weight:700;min-height:52px;font-size:16px;margin-top:4px}
+.gbtn{width:100%;border:0;border-radius:12px;background:var(--teal2);color:#fff;font-weight:700;min-height:48px;font-size:16px;margin-top:4px}
 .gbtn:disabled{opacity:.6}
 .gbtn.alt{background:var(--soft);color:var(--ink)}
 .glinks{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
 .glinks button{border:0;background:none;color:var(--teal2);font-size:14px;font-weight:500;padding:8px 0;min-height:40px}
+.keep{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:-2px 0 12px;cursor:pointer;min-height:32px}
+.keep input{width:20px;height:20px;accent-color:var(--teal2);flex:none}
+.keep small{color:var(--mute);font-size:12px}
 .gmsg{font-size:14px;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:none}
 .gmsg.err{display:block;background:light-dark(#fde7ec,#3a1720);color:light-dark(#b3203d,#ff9db0)}
 .gmsg.ok{display:block;background:light-dark(#e3f6ec,#123526);color:light-dark(#16794f,#7fe0b0)}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .gfoot{text-align:center;color:#bfe0e4;font-size:12px;margin-top:16px}
-.fld select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);min-height:50px}
+.fld select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);min-height:44px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px}
+.fld .fit-date{width:auto;min-width:170px;max-width:100%}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .seg{border:0;padding:0;margin:0 0 12px}
 .seg legend{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px;padding:0}
 .seg legend small{font-weight:400}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.seg label{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);border-radius:14px;padding:10px 4px;font-size:14px;font-weight:700;cursor:pointer;background:var(--soft)}
+.seg label{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:0 6px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer;background:var(--soft);white-space:nowrap}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label:has(input:checked){border-color:var(--ink);background:var(--card)}
 .seg label:has(input:focus-visible){outline:3px solid var(--sun)}
-.sw{width:28px;height:28px;border-radius:50%}
+.sw{width:14px;height:14px;border-radius:50%;flex:none}
 .sw.girl{background:#e07ba0}.sw.boy{background:#4f86d6}.sw.unk{background:#2f8a92}
 .code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
 </style>
@@ -97,6 +103,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         <h2>로그인</h2><p class="sub">가족 공간에 들어가려면 로그인하세요.</p>
         <label class="fld"><span>이메일</span><input type="email" id="li-email" autocomplete="username" required></label>
         <label class="fld"><span>비밀번호</span><input type="password" id="li-pw" autocomplete="current-password" required></label>
+        <label class="keep"><input type="checkbox" id="li-keep" checked>로그인 상태 유지 <small>공용 PC에서는 꺼 주세요</small></label>
         <button class="gbtn" type="submit">로그인</button>
         <div class="glinks"><button type="button" data-go="signup">처음이에요 · 회원가입</button><button type="button" data-go="reset">비밀번호를 잊었어요</button></div>
       </form>
@@ -126,14 +133,16 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 
       <form class="gv" id="g-profile" novalidate>
         <h2>우리 아기 정보</h2><p class="sub">예정일에 맞춰 일정을, 사는 곳에 맞춰 지원 정책을 알려드려요. 나중에 바꿀 수 있어요.</p>
-        <label class="fld"><span>태명 (선택)</span><input id="pf-nick" maxlength="20" autocomplete="off" placeholder="예: 튼튼이"></label>
-        <label class="fld"><span>출산 예정일</span><input type="date" id="pf-due" required></label>
+        <div class="row2">
+          <label class="fld"><span>태명 <small>(선택)</small></span><input id="pf-nick" maxlength="20" autocomplete="off" placeholder="예: 튼튼이"></label>
+          <label class="fld fit"><span>몇째</span><select id="pf-order"><option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째 이상</option></select></label>
+        </div>
+        <label class="fld"><span>출산 예정일</span><input type="date" id="pf-due" class="fit-date" required></label>
         <fieldset class="seg" id="pf-sex"><legend>아기 성별 <small>화면 색이 바뀌어요</small></legend>
           <label><input type="radio" name="sex" value="girl"><span class="sw girl"></span>딸</label>
           <label><input type="radio" name="sex" value="boy"><span class="sw boy"></span>아들</label>
           <label><input type="radio" name="sex" value="unknown"><span class="sw unk"></span>아직 몰라요</label>
         </fieldset>
-        <label class="fld"><span>몇째 아이인가요</span><select id="pf-order"><option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째 이상</option></select></label>
         <div class="two">
           <label class="fld"><span>시·도</span><select id="pf-sido" required><option value="">선택</option></select></label>
           <label class="fld"><span>시·군·구</span><select id="pf-sgg"><option value="">선택</option></select></label>
@@ -377,7 +386,7 @@ mark{background:color-mix(in srgb,var(--sun) 55%,transparent);color:inherit;bord
 .pform .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .pform label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
 .pform label.f small{font-weight:400}
-.pform input,.pform select{font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px;width:100%}
+.pform input,.pform select{font:16px "Noto Sans KR",sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
 .pform .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink);font-weight:500}
 .pform .chk input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
 .pform .hintp{font-size:13px;color:var(--mute);margin:-6px 0 0}

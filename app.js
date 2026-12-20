@@ -471,10 +471,21 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 const C=window.APP_CONFIG||{};
 if(!C.supabaseUrl||!C.supabaseKey||!window.supabase){gview('config')}
 else{
-  sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  // 자동 로그인: '로그인 상태 유지'를 켜면 localStorage(브라우저를 닫아도 유지), 끄면 sessionStorage(창을 닫으면 로그아웃)
+  const REM='dq-remember',EM='dq-email';
+  const keep=()=>{try{return localStorage.getItem(REM)!=='0'}catch(e){return true}};
+  const authStorage={
+    getItem:k=>{try{return (keep()?localStorage:sessionStorage).getItem(k)}catch(e){return null}},
+    setItem:(k,v)=>{try{(keep()?localStorage:sessionStorage).setItem(k,v)}catch(e){}},
+    removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}
+  };
+  sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  try{$('li-keep').checked=keep();const em=localStorage.getItem(EM);if(em&&keep())$('li-email').value=em}catch(e){}
 
   $('g-login').addEventListener('submit',e=>{e.preventDefault();busy(e.target,async()=>{
-    const {error}=await sb.auth.signInWithPassword({email:$('li-email').value.trim(),password:$('li-pw').value});
+    const on=$('li-keep').checked,email=$('li-email').value.trim();
+    try{localStorage.setItem(REM,on?'1':'0');if(on)localStorage.setItem(EM,email);else localStorage.removeItem(EM)}catch(err){}
+    const {error}=await sb.auth.signInWithPassword({email,password:$('li-pw').value});
     if(error)throw error;$('li-pw').value=''})});
   $('g-signup').addEventListener('submit',e=>{e.preventDefault();busy(e.target,async()=>{
     const p=$('su-pw').value;
