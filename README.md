@@ -8,6 +8,16 @@
 
 ---
 
+## 현재 설정 상태 (2026-12-20)
+
+- ✅ Supabase 프로젝트 `dad-quest` (서울 리전) 생성 완료
+- ✅ `supabase/schema.sql` 적용 완료, Supabase 보안 점검(Security Advisor) 확인 완료
+- ✅ `config.js`에 프로젝트 주소와 publishable 키 입력 완료
+- ⬜ 3단계 로그인 보안 설정 (Supabase 대시보드에서 직접)
+- ⬜ 4단계 3번 GitHub Pages 켜기
+
+> 처음부터 다시 설치하는 경우에만 아래 1~2단계를 따라 하세요.
+
 ## 1. Supabase 프로젝트 만들기
 
 1. https://supabase.com 에 가입하고 **New project**를 누르세요.

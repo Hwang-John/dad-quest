@@ -1,9 +1,7 @@
-// Supabase 대시보드 > Project Settings > API 에서 복사해 넣으세요.
-// - URL: Project URL
-// - 키: "anon public" 키 또는 "publishable" 키 (sb_publishable_...)
-// 절대 service_role / secret 키를 넣지 마세요. 그 키는 모든 보안을 우회합니다.
-// anon/publishable 키는 공개돼도 괜찮도록 설계된 키이고, 데이터는 RLS가 지킵니다.
+// Supabase 공개 설정 (dad-quest 프로젝트, 서울 리전)
+// publishable 키는 공개돼도 되는 키예요. 데이터는 DB의 RLS 보안 정책이 지킵니다.
+// 절대 service_role / secret 키를 여기에 넣지 마세요.
 window.APP_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://xrweqpnpgdjyhvqeaoro.supabase.co',
+  supabaseKey: 'sb_publishable_qQIZ3rLIP1zFB6luOyGazA_Fy6SgJXW'
 };

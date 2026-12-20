@@ -6,7 +6,8 @@
 -- 보안 원칙
 --  1. 모든 테이블에 RLS(행 수준 보안)를 켜고, "같은 가족 공간 구성원"만
 --     읽고 쓸 수 있게 합니다. 로그인하지 않은 사용자(anon)는 아무것도 못 봅니다.
---  2. 가족 공간 생성·참여는 아래 함수(RPC)로만 가능합니다. 테이블에 직접
+--  2. 내부 확인 함수는 API에 노출되지 않는 private 스키마에 둡니다.
+--     가족 공간 생성·참여는 아래 함수(RPC)로만 가능합니다. 테이블에 직접
 --     INSERT 해서 남의 가족 공간에 끼어드는 것을 막습니다.
 --  3. 초대 코드는 무작위 10자리이며 7일 뒤 만료되고, 공간당 최대 4명입니다.
 --  4. 작성자·수정 시각은 서버(트리거)가 기록하므로 클라이언트가 위조할 수 없습니다.
@@ -63,8 +64,12 @@ create table if not exists public.weekly_checks (
   primary key (household_id, week)
 );
 
--- ---------- 헬퍼 함수 ----------
-create or replace function public.is_member(hid uuid)
+-- ---------- 내부 함수 (API에 노출되지 않는 private 스키마) ----------
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_member(hid uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $$
   select exists (
@@ -73,7 +78,7 @@ as $$
   );
 $$;
 
-create or replace function public.gen_invite_code()
+create or replace function private.gen_invite_code()
 returns text language sql volatile set search_path = ''
 as $$
   select upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
@@ -125,7 +130,7 @@ as $$ declare hid uuid; uid uuid := (select auth.uid()); begin
     raise exception '이미 가족 공간에 참여하고 있어요';
   end if;
   insert into public.households (name, invite_code, created_by)
-  values (left(coalesce(nullif(trim(p_name), ''), '우리 가족'), 40), public.gen_invite_code(), uid)
+  values (left(coalesce(nullif(trim(p_name), ''), '우리 가족'), 40), private.gen_invite_code(), uid)
   returning id into hid;
   insert into public.household_members (household_id, user_id, role) values (hid, uid, 'owner');
   return hid;
@@ -153,16 +158,17 @@ as $$ declare hid uuid; code text; begin
   select household_id into hid from public.household_members
    where user_id = (select auth.uid()) and role = 'owner';
   if hid is null then raise exception '가족 공간을 만든 사람만 코드를 바꿀 수 있어요'; end if;
-  code := public.gen_invite_code();
+  code := private.gen_invite_code();
   update public.households set invite_code = code, invite_expires_at = now() + interval '7 days' where id = hid;
   return code;
 end $$;
 
 -- ---------- 권한 ----------
-revoke all on function public.is_member(uuid), public.create_household(text),
-  public.join_household(text), public.regenerate_invite(), public.gen_invite_code() from public, anon;
-grant execute on function public.is_member(uuid), public.create_household(text),
-  public.join_household(text), public.regenerate_invite() to authenticated;
+revoke all on function private.is_member(uuid), private.gen_invite_code() from public, anon, authenticated;
+grant execute on function private.is_member(uuid) to authenticated;
+revoke all on function public.create_household(text), public.join_household(text), public.regenerate_invite() from public, anon;
+grant execute on function public.create_household(text), public.join_household(text), public.regenerate_invite() to authenticated;
+revoke all on function public.stamp_mission_state(), public.stamp_custom_mission(), public.stamp_weekly_check() from public, anon, authenticated;
 
 revoke all on public.households, public.household_members, public.mission_state,
   public.custom_missions, public.weekly_checks from anon;
@@ -178,11 +184,11 @@ alter table public.weekly_checks     enable row level security;
 
 drop policy if exists hh_select on public.households;
 create policy hh_select on public.households for select to authenticated
-  using (public.is_member(id));
+  using (private.is_member(id));
 
 drop policy if exists hm_select on public.household_members;
 create policy hm_select on public.household_members for select to authenticated
-  using (public.is_member(household_id));
+  using (private.is_member(household_id));
 
 do $$ declare t text; begin
   foreach t in array array['mission_state','custom_missions','weekly_checks'] loop
@@ -190,10 +196,10 @@ do $$ declare t text; begin
     execute format('drop policy if exists %I_insert on public.%I', t, t);
     execute format('drop policy if exists %I_update on public.%I', t, t);
     execute format('drop policy if exists %I_delete on public.%I', t, t);
-    execute format('create policy %I_select on public.%I for select to authenticated using (public.is_member(household_id))', t, t);
-    execute format('create policy %I_insert on public.%I for insert to authenticated with check (public.is_member(household_id))', t, t);
-    execute format('create policy %I_update on public.%I for update to authenticated using (public.is_member(household_id)) with check (public.is_member(household_id))', t, t);
-    execute format('create policy %I_delete on public.%I for delete to authenticated using (public.is_member(household_id))', t, t);
+    execute format('create policy %I_select on public.%I for select to authenticated using (private.is_member(household_id))', t, t);
+    execute format('create policy %I_insert on public.%I for insert to authenticated with check (private.is_member(household_id))', t, t);
+    execute format('create policy %I_update on public.%I for update to authenticated using (private.is_member(household_id)) with check (private.is_member(household_id))', t, t);
+    execute format('create policy %I_delete on public.%I for delete to authenticated using (private.is_member(household_id))', t, t);
   end loop;
 end $$;
 
