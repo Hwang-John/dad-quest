@@ -17,10 +17,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0b1519);--card:light-dark(#ffffff,#13232a);--soft:light-dark(#eef3f3,#1a2d35);--ink:light-dark(#13242b,#e8f0f2);--mute:light-dark(#62747b,#91a5ac);--line:light-dark(#e1e9ea,#22363e);--teal:#0f5560;--teal2:light-dark(#0f5560,#3fa3b0);--sun:#ffc94a;--hot:#ef4f6c;--ok:#22a06b;--sh:light-dark(0 1px 2px rgba(15,40,50,.06),0 0 0 transparent)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0b1519);--card:light-dark(#ffffff,#13232a);--soft:light-dark(#eef3f3,#1a2d35);--ink:light-dark(#13242b,#e8f0f2);--mute:light-dark(#62747b,#91a5ac);--line:light-dark(#e1e9ea,#22363e);--teal:#0f5560;--teal2:light-dark(#0f5560,#3fa3b0);--tint:light-dark(#e4f2f3,#163a42);--sun:#ffc94a;--hot:#ef4f6c;--ok:#22a06b;--sh:light-dark(0 1px 2px rgba(15,40,50,.06),0 0 0 transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+:root[data-baby=girl]{--teal:#b3406a;--teal2:light-dark(#b3406a,#f290b4);--tint:light-dark(#fce6ee,#45202f)}
+:root[data-baby=boy]{--teal:#1d5296;--teal2:light-dark(#1f5aa6,#80b4f2);--tint:light-dark(#e3edfb,#182f4f)}
+
 html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
@@ -62,6 +65,18 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .gfoot{text-align:center;color:#bfe0e4;font-size:12px;margin-top:16px}
+.fld select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);min-height:50px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{border:0;padding:0;margin:0 0 12px}
+.seg legend{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px;padding:0}
+.seg legend small{font-weight:400}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg label{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);border-radius:14px;padding:10px 4px;font-size:14px;font-weight:700;cursor:pointer;background:var(--soft)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--card)}
+.seg label:has(input:focus-visible){outline:3px solid var(--sun)}
+.sw{width:28px;height:28px;border-radius:50%}
+.sw.girl{background:#e07ba0}.sw.boy{background:#4f86d6}.sw.unk{background:#2f8a92}
 .code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
 </style>
 <div id="gate">
@@ -107,6 +122,24 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         <label class="fld"><span>새 비밀번호 (8자 이상, 영문과 숫자 포함)</span><input type="password" id="np-pw" autocomplete="new-password" minlength="8" required></label>
         <label class="fld"><span>새 비밀번호 확인</span><input type="password" id="np-pw2" autocomplete="new-password" minlength="8" required></label>
         <button class="gbtn" type="submit">비밀번호 바꾸기</button>
+      </form>
+
+      <form class="gv" id="g-profile" novalidate>
+        <h2>우리 아기 정보</h2><p class="sub">예정일에 맞춰 일정을, 사는 곳에 맞춰 지원 정책을 알려드려요. 나중에 바꿀 수 있어요.</p>
+        <label class="fld"><span>태명 (선택)</span><input id="pf-nick" maxlength="20" autocomplete="off" placeholder="예: 튼튼이"></label>
+        <label class="fld"><span>출산 예정일</span><input type="date" id="pf-due" required></label>
+        <fieldset class="seg" id="pf-sex"><legend>아기 성별 <small>화면 색이 바뀌어요</small></legend>
+          <label><input type="radio" name="sex" value="girl"><span class="sw girl"></span>딸</label>
+          <label><input type="radio" name="sex" value="boy"><span class="sw boy"></span>아들</label>
+          <label><input type="radio" name="sex" value="unknown"><span class="sw unk"></span>아직 몰라요</label>
+        </fieldset>
+        <label class="fld"><span>몇째 아이인가요</span><select id="pf-order"><option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째 이상</option></select></label>
+        <div class="two">
+          <label class="fld"><span>시·도</span><select id="pf-sido" required><option value="">선택</option></select></label>
+          <label class="fld"><span>시·군·구</span><select id="pf-sgg"><option value="">선택</option></select></label>
+        </div>
+        <button class="gbtn" type="submit">저장하고 시작하기</button>
+        <div class="glinks"><button type="button" id="pf-cancel" hidden>취소</button></div>
       </form>
 
       <div class="gv" id="g-house">
@@ -164,7 +197,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <div class="wrap">
     <div class="htop">
       <div><h1>아빠 출산 준비 퀘스트</h1><p class="wk" id="wk">임신 주수 계산 중</p></div>
-      <div class="dd"><b id="dd">D-</b><span>예정일 2027.4.5</span></div>
+      <div class="dd"><b id="dd">D-</b><span id="ddl">출산 예정일</span></div>
     </div>
     <div class="lvcard">
       <div class="lvb"><div>Lv<b id="lvn">1</b></div></div>
@@ -193,7 +226,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <div class="wrap">
     <button class="tab" role="tab" data-t="quest" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>퀘스트</button>
     <button class="tab" role="tab" data-t="plan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>휴직 플랜</button>
-    <button class="tab" role="tab" data-t="policy" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>2027 정책</button>
+    <button class="tab" role="tab" data-t="policy" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>우리 지역</button>
     <button class="tab" role="tab" data-t="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg>기록·배지</button>
   </div>
 </nav>
@@ -274,7 +307,7 @@ main{padding:18px 0 40px}
 .tag{border-radius:6px;padding:1px 7px;background:var(--soft);font-weight:500;white-space:nowrap}
 .tag.late{background:var(--hot);color:#fff}
 .tag.flag{background:var(--sun);color:#13242b}
-.tag.bonus{background:light-dark(#dff0f2,#173f46);color:var(--teal2)}
+.tag.bonus{background:var(--tint);color:var(--teal2)}
 .acts{display:flex}
 .ib{width:42px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;color:var(--mute)}
 .ib svg{width:20px;height:20px;transition:transform .2s}
@@ -283,7 +316,7 @@ main{padding:18px 0 40px}
 .memo{grid-column:1/-1;display:none;padding:4px 2px 4px}
 .memo.open{display:block}
 .info{background:var(--soft);border-radius:12px;padding:12px;margin-bottom:10px;font-size:14.5px}
-.prod{background:light-dark(#eef7f8,#13323a);border-radius:12px;padding:12px;margin-bottom:10px;font-size:14.5px}
+.prod{background:var(--tint);border-radius:12px;padding:12px;margin-bottom:10px;font-size:14.5px}
 .prod .ih{font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .plist{list-style:none;margin:10px 0 8px;padding:0;display:grid;gap:8px}
 .plist li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
@@ -331,27 +364,28 @@ main{padding:18px 0 40px}
 .yrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;font-size:12px;color:var(--mute);margin:6px 0}
 .ytrack{position:relative;height:22px;background:var(--soft);border-radius:8px}
 .ytrack i{position:absolute;top:0;bottom:0;border-radius:6px}
+.pform{display:grid;gap:14px}
+.pform h3{font-size:18px;margin:4px 0 -4px}
+.pform .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pform label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.pform label.f small{font-weight:400}
+.pform input,.pform select{font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px;width:100%}
+.pform .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink);font-weight:500}
+.pform .chk input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
+.pform .hintp{font-size:13px;color:var(--mute);margin:-6px 0 0}
+.rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.sum div{background:var(--soft);border-radius:14px;padding:10px;text-align:center}
+.sum b{display:block;font-family:Jua;font-weight:400;font-size:22px;color:var(--teal2);line-height:1.15}
+.sum span{font-size:12px;color:var(--mute)}
+.paytbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.paytbl th,.paytbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.paytbl td.r,.paytbl th.r{text-align:right}
 .note{margin-top:14px;font-size:14px;background:light-dark(#fff6dc,#2a2610);border-radius:14px;padding:12px 14px}
 .note b{display:block;margin-bottom:2px}
 </style>
 <section class="view" id="v-plan" role="tabpanel" aria-label="휴직 플랜">
-  <div class="sech"><h2>휴가·휴직 타이밍</h2><span>출산 4월 5일 · 조리원 2주 가정</span></div>
-  <div class="card">
-    <div class="ybar" aria-label="연도별 사용 시기">
-      <div class="yrow"><span>2027</span><div class="ytrack"><i style="left:25%;width:2%;background:var(--ink)"></i><i style="left:30%;width:25%;background:var(--hot)"></i></div></div>
-      <div class="yrow"><span>2028</span><div class="ytrack"><i style="left:8.3%;width:25%;background:var(--teal2)"></i></div></div>
-      <div class="yrow"><span>2034</span><div class="ytrack"><i style="left:16.6%;width:50%;background:var(--sun)"></i></div></div>
-      <div class="yrow"><span></span><div style="display:flex;justify-content:space-between;font-size:11px"><span>1월</span><span>4월</span><span>7월</span><span>10월</span><span>12월</span></div></div>
-    </div>
-  </div>
-  <ol class="plan card sec" style="padding-top:18px">
-    <li><div class="n" style="background:var(--ink)">5일</div><div><h3>출산휴가 5일</h3><div class="when">출산일부터 연속 · 4월 5일 전후</div><p>진통부터 입원, 퇴원, 조리원 입소까지 곁을 지켜요. 조리원에 있는 2주 동안은 출근하고 퇴근 후에 들러요.</p><div class="why"><span>입원 수속</span><span>보호자 역할</span><span>출생신고 준비</span></div></div></li>
-    <li><div class="n" style="background:var(--hot)">1차</div><div><h3>육아휴직 3개월</h3><div class="when">2027년 4월 말 ~ 7월 말 · 조리원 퇴소 다음 날부터</div><p>밤수유와 잦은 기저귀, 엄마 몸 회복이 겹치는 가장 힘든 시기예요. 1~3개월차는 급여 상한도 가장 높아요.</p><div class="why"><span>신생아 밤수유 교대</span><span>예방접종 동행</span><span>산후도우미 기간과 겹침</span></div></div></li>
-    <li><div class="n" style="background:var(--teal2)">2차</div><div><h3>육아휴직 3개월</h3><div class="when">2028년 2월 ~ 4월 · 생후 10~13개월</div><p>3월 어린이집 입소 적응과 아내 복직 시기를 함께 받쳐줘요. 1·2차가 모두 생후 18개월 안에 들어가요.</p><div class="why"><span>어린이집 적응</span><span>아내 복직 지원</span><span>6+6 혜택 범위</span></div></div></li>
-    <li style="padding-bottom:0"><div class="n" style="background:var(--sun);color:#13242b">3차</div><div><h3>육아휴직 6개월</h3><div class="when">2034년 3월 ~ 8월 · 초등 1학년 1학기</div><p>하교가 일러 돌봄 공백이 가장 큰 시기예요. 육아휴직은 초등 2학년까지 쓸 수 있어요.</p><div class="why"><span>초등 입학 적응</span><span>방과 후 공백</span></div></div></li>
-  </ol>
-  <div class="note"><b>6+6 부모육아휴직제를 챙기세요</b>아내도 아기가 생후 18개월(2028년 10월 5일)이 되기 전에 육아휴직을 쓰면, 각자 첫 6개월의 월 상한이 250·250·300·350·400·450만 원으로 올라가요. 아내가 더 일찍 복직한다면 2차를 아내 복직 직후로 옮기세요.</div>
-  <div class="note" style="background:var(--soft)"><b>회사 규정 확인하기</b>법으로는 배우자 출산휴가가 20일이고, 출산휴가와 육아휴직 모두 4번까지 나눠 쓸 수 있어요. 20일을 쓸 수 있다면 조리원 퇴소 날과 산후도우미가 끝나는 주에도 나눠 쓸 수 있어요.</div>
+  <div id="plan-root"></div>
   <div class="sec"><div class="sech"><h2>플랜 미션</h2><span id="plancnt"></span></div><ul class="list" id="planlist"></ul></div>
 </section>
 
@@ -362,19 +396,38 @@ main{padding:18px 0 40px}
 .pc h3{font-size:18px}
 .pc p{margin:4px 0 0;font-size:14.5px}
 .pc .amt{font-family:Jua;font-size:22px;color:var(--teal2);margin-top:2px}
+.search{width:100%;font:16px "Noto Sans KR",sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px;margin-bottom:4px}
+.bgrp{margin-top:18px}
+.bgrp>h3{font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bgrp>h3 small{font-family:"Noto Sans KR";font-size:12px;color:var(--mute);font-weight:400}
+.bn{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;box-shadow:var(--sh)}
+.bn>button{width:100%;border:0;background:none;text-align:left;padding:12px 14px;display:grid;gap:4px;min-height:48px}
+.bn .bt{font-weight:700;font-size:15.5px;line-height:1.35}
+.bn .bs{font-size:13.5px;color:var(--mute);line-height:1.45}
+.bn .bm{display:flex;gap:5px;flex-wrap:wrap}
+.bn .bd{display:none;padding:0 14px 14px;font-size:14.5px}
+.bn.open .bd{display:block}
+.bn dl{margin:0;display:grid;gap:8px}
+.bn dt{font-size:12px;font-weight:700;color:var(--teal2)}
+.bn dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.bn .go{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--teal2)}
+.locl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.locl li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.locl li b{display:block;font-size:14.5px}
+.locl a{font-size:13px;color:var(--teal2);font-weight:700}
 .btn{border:0;background:var(--teal2);color:#fff;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:700;width:100%;margin-top:14px}
 </style>
-<section class="view" id="v-policy" role="tabpanel" aria-label="2027 정책">
-  <div class="sech"><h2>2027년 용인 출산 가정이 받는 것</h2><span>2026년 12월 20일 확인</span></div>
-  <div class="pol">
-    <div class="card pc"><div class="ic" style="background:var(--hot)">지금</div><div><h3>용인시 임신지원금</h3><div class="amt">50만 원</div><p>1월 1일 이후에 신청하면 30만 원이 아니라 50만 원이에요. 출산 전에 신청해야 하니 1월 초에 바로 하세요.</p></div></div>
-    <div class="card pc"><div class="ic" style="background:var(--teal2)">출생</div><div><h3>아이맞이지원금</h3><div class="amt">첫째 1,000만 원</div><p>첫만남이용권과 부모급여를 합친 현금 지원이에요. 1년 동안 분기마다 나눠 받아요. 4월생은 기존 제도로 먼저 받고 7월 시행 때 차액을 정산해요.</p></div></div>
-    <div class="card pc"><div class="ic" style="background:var(--teal2)">매달</div><div><h3>아동기본수당</h3><div class="amt">월 20만 원 + 30만 원</div><p>기본 월 20만 원에, 0~1세를 어린이집 없이 집에서 키우면 가정보육 가산금 월 30만 원이 더해져요.</p></div></div>
-    <div class="card pc"><div class="ic" style="background:var(--ink)">아빠</div><div><h3>배우자 출산전후휴가</h3><div class="amt">2월 14일부터</div><p>출산예정일 50일 전부터 출산 후 120일까지 쓸 수 있어요. 법정 20일, 4번까지 나눠 쓸 수 있어요.</p></div></div>
-    <div class="card pc"><div class="ic" style="background:#c98a00">미정</div><div><h3>경기도 산후조리비</h3><div class="amt">50만 원 (미확정)</div><p>2027년생 지원은 아직 확정 전이에요. 예산은 6월생까지 잡혀 있어서 4월생은 받을 가능성이 높아요.</p></div></div>
+<section class="view" id="v-policy" role="tabpanel" aria-label="우리 지역 정책">
+  <div class="sech"><h2 id="pol-title">우리 지역 출산·육아 혜택</h2><span id="pol-sub"></span></div>
+  <div>
+    <input id="pol-q" class="search" type="search" placeholder="혜택 이름으로 찾기 (예: 산후조리, 출산지원금)" aria-label="혜택 검색">
+    <div class="filters scroll" id="pol-f" role="toolbar" aria-label="분야"></div>
+    <p class="sync" style="text-align:left;margin:6px 0 0">정부24 등록 혜택 <b id="pol-count"></b></p>
+    <div id="pol-list"></div>
   </div>
+  <div class="pol sec" id="pol-national"></div>
   <button class="btn" id="gopol">정책 정보가 있는 미션 모두 보기</button>
-  <p class="sync" style="text-align:left;margin-top:10px">아이맞이지원금과 아동기본수당은 아동수당법 개정과 시행 공고가 남아 있어요. 미확정 항목은 1~2월에 다시 확인하세요. 각 미션의 근거 링크는 미션을 눌러서 볼 수 있어요.</p>
+  <p class="sync" style="text-align:left;margin-top:10px">정부24(행정안전부 공공서비스 정보)를 매일 새벽 자동으로 받아와요. 금액·조건은 바뀔 수 있으니 신청 전에 각 혜택의 '정부24에서 보기'로 최종 확인하세요.</p>
 </section>
 
 <style>
@@ -414,6 +467,7 @@ main{padding:18px 0 40px}
 <div class="card fam" style="margin-bottom:16px">
   <div class="top"><div><h2 id="fam-name">가족 공간</h2><div class="who" id="fam-who"></div></div><button class="sbtn danger" id="logout">로그아웃</button></div>
   <div class="inv"><span style="font-size:13px;font-weight:700;color:var(--mute)">초대 코드</span><b class="code" id="fam-code">··········</b><button class="sbtn ghost" id="fam-copy">복사</button><button class="sbtn ghost" id="fam-regen" hidden>새 코드</button><small id="fam-exp"></small></div>
+  <div class="inv"><span style="font-size:13px;font-weight:700;color:var(--mute)">우리 아기</span><b id="fam-prof" style="font-family:'Noto Sans KR';font-size:15px;letter-spacing:0;text-transform:none">-</b><button class="sbtn ghost" id="fam-edit">정보 수정</button></div>
 </div>
 
   <div class="stats"><div class="stat"><b id="s1">0</b><span>클리어한 미션</span></div><div class="stat"><b id="s2">0</b><span>주말 점검</span></div><div class="stat"><b id="s3">0</b><span>메모 남긴 미션</span></div></div>

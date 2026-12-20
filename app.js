@@ -9,6 +9,38 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const days=s=>Math.round((dOf(s)-today())/864e5);
 const ORDER=['j11','j25','f8','f22','m8','due','after'];
 
+// ---------------- 맞춤 정보 (예정일·성별·지역·몇째) ----------------
+let PF=null,LP=null,BEN=[],REG=null;
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const addM=(d,n)=>{const r=new Date(d.getFullYear(),d.getMonth()+n,1),last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),last));return r};
+const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일`;
+const ymdK=d=>`${d.getFullYear()}년 ${md(d)}`;
+const ymK=d=>`${d.getFullYear()}년 ${d.getMonth()+1}월`;
+const dueD=()=>dOf(PF.due);
+const regionName=()=>PF?(PF.sigungu||PF.sido||'우리 지역'):'우리 지역';
+const AMT={1:'첫째 1,000만 원',2:'둘째 1,200만 원',3:'셋째 이상 1,500만 원'};
+const SEXK={girl:'딸',boy:'아들',unknown:'성별 비공개'};
+function aimajiNote(){
+  const d=dueD(),y=d.getFullYear(),m=d.getMonth()+1;
+  if(y<2027)return '예정일이 2026년이라 기존 첫만남이용권·부모급여 제도로 받아요.';
+  if(y===2027&&m<=6)return `예정일(${m}월)이 2027년 상반기라, 출생 직후 기존 첫만남이용권·부모급여를 먼저 받고 7월 시행 이후 새 금액과의 차액을 정산받는 방식이에요.`;
+  return '예정일이 2027년 7월 이후라 새 제도로 바로 받을 가능성이 높아요. 시행 공고를 확인하세요.';
+}
+function fmt(t){
+  if(!PF||t==null)return t||'';
+  const d=dueD();
+  return String(t).replace(/\{([dDm]):(-?\d+)\}/g,(_,k,n)=>{n=+n;return k==='d'?md(addD(d,n)):k==='D'?ymdK(addD(d,n)):ymK(addM(d,n))})
+    .replace(/\{sido\}/g,PF.sido||'우리 시·도').replace(/\{sigungu\}/g,PF.sigungu||PF.sido||'우리 지역')
+    .replace(/\{region\}/g,regionName()).replace(/\{amt\}/g,AMT[PF.order]||AMT[1])
+    .replace(/\{aimaji\}/g,aimajiNote()).replace(/\{due\}/g,md(d));
+}
+function applyProfile(){
+  const d=dueD();
+  for(const k in DLOFF){const x=addD(d,DLOFF[k]);DL[k]=ymd(x);DLN[k]=`${md(x)} · ${40+DLOFF[k]/7}주`}
+  document.documentElement.dataset.baby=PF.sex||'unknown';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',PF.sex==='girl'?'#b3406a':PF.sex==='boy'?'#1d5296':'#0f5560');
+}
+
 const BASE=[];
 for(const c of CATS)c.items.forEach((t,i)=>{const [title,o]=t.split('@');BASE.push({id:c.id+(i+1),title,cat:c.id,dl:o||c.dl,bonus:!!c.bonus,n:BASE.length})});
 
@@ -56,7 +88,8 @@ const isLate=q=>q.dl&&DL[q.dl]&&!isDone(q.id)&&days(DL[q.dl])<0;
 function renderHero(){
   const dd=days(DL.due),g=280-dd;
   $('dd').textContent=dd>0?'D-'+dd:dd===0?'D-DAY':'D+'+(-dd);
-  $('wk').textContent=g<=280?`임신 ${Math.floor(g/7)}주 ${g%7}일 · ${Math.floor(g/7)+1}주차`:'우리 아기가 태어났어요';
+  $('wk').textContent=g<0?'출산 예정일을 확인해 주세요':g<=280?`임신 ${Math.floor(g/7)}주 ${g%7}일 · ${Math.floor(g/7)+1}주차`:`${PF.nickname||'우리 아기'}가 태어났어요`;
+  const du=dueD();$('ddl').textContent=`${PF.nickname?PF.nickname+' 만나는 날 · ':''}${du.getFullYear()}.${du.getMonth()+1}.${du.getDate()}`;
   const {L,xp}=stats(),lv=level(xp);
   $('lvn').textContent=lv.n;$('lvt').textContent=lv.name;$('lvbar').style.width=lv.pct+'%';$('xpn').textContent=xp;
   $('lvnext').textContent=lv.left?`${lv.left}XP 더 모으면 '${lv.nextName}'`:'최고 레벨 달성!';
@@ -97,10 +130,17 @@ function row(q,ctx){
   const memo=st.memo||'',inf=INFO[q.id];
   const pr=typeof PROD!=='undefined'?PROD[q.id]:null;
   const prodHtml=pr?`<div class="prod"><div class="ih"><span class="st" style="background:var(--teal2)">추천 제품</span>맘맘 국민템 랭킹 · ${PROD_CHECKED} 확인</div>${pr.p.length?`<ul class="plist">${pr.p.map(r=>`<li><span class="pk">${esc(r[0])}</span><b>${esc(r[1])}</b>${r[2]?`<span class="pp">${esc(r[2])}</span>`:''}${r[3]?`<small>${esc(r[3])}</small>`:''}</li>`).join('')}</ul>`:''}<p class="ptip">${esc(pr.tip)}</p>${pr.src.length?`<div class="srcs">${pr.src.map(k=>`<a href="${PSRC[k][1]}" target="_blank" rel="noopener noreferrer">${esc(PSRC[k][0])} ↗</a>`).join('')}</div>`:''}</div>`:'';
-  const infoHtml=inf?`<div class="info"><div class="ih"><span class="st" style="background:${ST[inf.s][1]}">${ST[inf.s][0]}</span>${CHECKED} 확인</div><ul>${inf.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="srcs">${inf.src.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])} ↗</a>`).join('')}</div></div>`:'';
+  let locHtml='';
+  if(inf&&inf.rk){
+    const loc=dedupe(BEN.filter(b=>b.scope!=='national'&&inf.rk.test(b.name)));
+    locHtml=loc.length?`<ul class="locl">${loc.slice(0,6).map(b=>`<li><b>${esc(b.name)}</b>${esc(b.orgs)}${safeUrl(b.detail_url)?` · <a href="${esc(safeUrl(b.detail_url))}" target="_blank" rel="noopener noreferrer">정부24에서 보기 ↗</a>`:''}</li>`).join('')}</ul>`
+      :`<p class="ptip" style="margin-top:8px">정부24에서 ${esc(regionName())} 관련 혜택을 찾지 못했어요. 주민센터나 시·군·구청에 문의해 보세요.</p>`;
+  }
+  const infoHtml=inf?`<div class="info"><div class="ih"><span class="st" style="background:${ST[inf.s][1]}">${ST[inf.s][0]}</span>${inf.s==='loc'?'정부24 · 매일 갱신':CHECKED+' 확인'}</div><ul>${inf.t.map(x=>`<li>${esc(fmt(x))}</li>`).join('')}</ul>${locHtml}<div class="srcs">${inf.src.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${esc(SRC[k][0])} ↗</a>`).join('')}</div></div>`:'';
+  const title=q.custom?q.title:fmt(q.title);
   return `<li class="q${d?' done':''}${late?' late':''}" data-id="${q.id}" data-k="${key}">
-<button class="ck" data-a="ck" aria-label="${esc(q.title)} ${d?'완료 취소':'완료하기'}" aria-pressed="${d}">${IC.ck}</button>
-<button class="body" data-a="memo" aria-expanded="${open}"><span class="tt">${esc(q.title)}</span><span class="meta">${ctx!=='l'&&c?`<span>${c.name}</span>`:''}<span class="tag${late?' late':''}">${late?'마감 지남 · ':''}${dlLabel(q.dl)}</span>${inf?`<span class="st" style="background:${ST[inf.s][1]}">${ST[inf.s][0]}</span>`:''}${pr?'<span class="tag bonus">추천 제품</span>':''}${q.bonus?`<span class="tag bonus">${q.custom?'내가 추가':'추가 제안'} +15</span>`:''}${st.f?'<span class="tag flag">상의 필요</span>':''}${memo?'<span class="tag">메모</span>':''}</span></button>
+<button class="ck" data-a="ck" aria-label="${esc(title)} ${d?'완료 취소':'완료하기'}" aria-pressed="${d}">${IC.ck}</button>
+<button class="body" data-a="memo" aria-expanded="${open}"><span class="tt">${esc(title)}</span><span class="meta">${ctx!=='l'&&c?`<span>${c.name}</span>`:''}<span class="tag${late?' late':''}">${late?'마감 지남 · ':''}${dlLabel(q.dl)}</span>${inf?`<span class="st" style="background:${ST[inf.s][1]}">${ST[inf.s][0]}</span>`:''}${pr?'<span class="tag bonus">추천 제품</span>':''}${q.bonus?`<span class="tag bonus">${q.custom?'내가 추가':'추가 제안'} +15</span>`:''}${st.f?'<span class="tag flag">상의 필요</span>':''}${memo?'<span class="tag">메모</span>':''}</span></button>
 <div class="acts"><button class="ib" data-a="flag" aria-pressed="${!!st.f}" aria-label="아내와 상의 필요 표시">${st.f?IC.flagOn:IC.flag}</button><button class="ib" data-a="memo" aria-expanded="${open}" aria-label="자세히 보기">${IC.chev}</button></div>
 <div class="memo${open?' open':''}">${prodHtml}${infoHtml}<label for="t-${key}">내 메모</label><textarea id="t-${key}" data-a="memo-t" placeholder="${esc(c?.ph||'메모')}">${esc(memo)}</textarea><div class="row"><span>입력하면 자동 저장돼요</span>${q.custom?'<button class="del" data-a="del">이 미션 삭제</button>':''}</div></div>
 </li>`;
@@ -116,7 +156,7 @@ function renderLists(){
     if(cat!=='all'&&cat!==c.id)continue;
     const all_=L.filter(q=>q.cat===c.id),qs=all_.filter(ok).sort(sortQ);
     if(!qs.length)continue;
-    h+=`<div class="catHead"><i class="dot"${c.bonus?' style="background:var(--sun)"':''}></i><h3>${c.name}</h3><span class="cnt">${all_.filter(q=>isDone(q.id)).length}/${all_.length}</span></div><p class="hint">${c.hint}</p><ul class="list">${qs.map(q=>row(q,'l')).join('')}</ul>`;
+    h+=`<div class="catHead"><i class="dot"${c.bonus?' style="background:var(--sun)"':''}></i><h3>${c.name}</h3><span class="cnt">${all_.filter(q=>isDone(q.id)).length}/${all_.length}</span></div><p class="hint">${esc(fmt(c.hint))}</p><ul class="list">${qs.map(q=>row(q,'l')).join('')}</ul>`;
   }
   const msg={todo:['모두 클리어!','이 카테고리의 미션을 다 끝냈어요.'],flag:['상의할 미션이 없어요','깃발을 누르면 여기에 모여요.'],done:['아직 클리어한 미션이 없어요','첫 미션을 클리어해 보세요!'],info:['정책 정보가 있는 미션이 없어요',''],prod:['추천 제품이 있는 미션이 없어요',''],all:['미션이 없어요','']}[filt];
   $('lists').innerHTML=h||`<div class="empty"><b>${msg[0]}</b>${msg[1]}</div>`;
@@ -124,8 +164,15 @@ function renderLists(){
   $('planlist').innerHTML=P.map(q=>row(q,'p')).join('');
   $('plancnt').textContent=`${P.filter(q=>isDone(q.id)).length}/${P.length} 클리어`;
 }
-function weekends(){const out=[];let d=dOf('2026-12-19');const end=dOf('2027-04-10');while(d<=end){out.push(ymd(d));d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)}return out}
-const thisSat=()=>{const t=today(),w=t.getDay(),diff=w===0?-1:6-w;return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+diff))};
+const satOf=d=>{const w=d.getDay(),diff=w===0?-1:6-w;return addD(d,diff)};
+const thisSat=()=>ymd(satOf(today()));
+function weekends(){
+  const cur=satOf(today()),checked=Object.keys(S.checks).sort();
+  let start=addD(cur,-21);if(checked.length&&dOf(checked[0])<start)start=dOf(checked[0]);
+  let end=satOf(addD(dueD(),6));if(end<cur)end=cur;
+  const out=[];for(let d=start;d<=end;d=addD(d,7))out.push(ymd(d));
+  return out.slice(-30);
+}
 function renderLog(){
   const ws=weekends(),cur=thisSat();
   $('weeks').innerHTML=ws.map(w=>{const [,m,d]=w.split('-');return `<button class="wkb${S.checks[w]?' on':''}${w===cur?' now':''}" data-w="${w}" ${w>cur?'disabled':''} aria-pressed="${!!S.checks[w]}" aria-label="${+m}월 ${+d}일 주말 점검"><b>${+m}/${+d}</b>${S.checks[w]?'완료':w===cur?'이번 주':''}</button>`}).join('');
@@ -150,7 +197,7 @@ function renderBadges(){
   if(lastBadges){const nw=on.filter(t=>!lastBadges.includes(t));if(nw.length){setTimeout(()=>{toast('배지 획득: '+nw[0]);burst(140)},900)}}
   lastBadges=on;
 }
-function renderAll(){renderHero();renderNext();renderChips();renderLists();renderLog();renderBadges()}
+function renderAll(){if(!PF)return;renderHero();renderNext();renderChips();renderLists();renderLog();renderBadges();renderPolicy();renderPlan()}
 
 let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2000)}
 const cv=$('fx'),cx=cv.getContext('2d');let P=[],raf=0;
@@ -206,9 +253,194 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $('gopol').addEventListener('click',()=>{filt='info';cat='all';for(const x of $('filters').children)x.setAttribute('aria-pressed',x.dataset.f==='info');renderChips();renderLists();show('quest',true);$('chips').scrollIntoView({block:'start'})});
 
+// ---------------- 우리 지역 혜택 (정부24 데이터) ----------------
+const safeUrl=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:'';
+const BEN_COLS='service_id,name,field,summary,target,criteria,support,apply_method,deadline,support_type,org_name,dept,phone,receive_org,detail_url,scope,sido,sigungu';
+function dedupe(list){
+  // '(기흥구)·(수지구)'처럼 구별로 나뉜 같은 사업은 하나로 묶어요
+  const m=new Map();
+  for(const b of list){
+    const k=b.scope+'|'+b.name.replace(/\s*\([^)]*\)\s*$/,'').trim();
+    if(!m.has(k))m.set(k,{...b,name:b.name.replace(/\s*\((?:[가-힣]+구)\)\s*$/,'').trim(),orgsSet:new Set()});
+    const g=m.get(k);const o=(b.dept?b.dept:b.org_name)||'';if(o)g.orgsSet.add(o);
+  }
+  return [...m.values()].map(g=>({...g,orgs:[...g.orgsSet].slice(0,3).join(', ')}));
+}
+async function loadBenefits(){
+  BEN=[];if(!PF||!PF.sido)return;
+  const qs=[sb.from('region_benefits').select(BEN_COLS).eq('scope','national').limit(300),
+            sb.from('region_benefits').select(BEN_COLS).eq('scope','sido').eq('sido',PF.sido).limit(300)];
+  if(PF.sigungu)qs.push(sb.from('region_benefits').select(BEN_COLS).eq('scope','sigungu').eq('sido',PF.sido).eq('sigungu',PF.sigungu).limit(300));
+  const rs=await Promise.all(qs);
+  for(const r of rs){if(r.error){console.error(r.error);continue}BEN.push(...(r.data||[]))}
+}
+let polF='all',polQ='',openBen=new Set();
+const FIELDS=[['all','전체'],['임신·출산','임신·출산'],['보육·교육','보육·교육'],['보건·의료','보건·의료'],['etc','그 외']];
+function benCard(b){
+  const k=b.service_id,o=openBen.has(k);
+  const row=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
+  return `<div class="bn${o?' open':''}" data-b="${esc(k)}"><button aria-expanded="${o}"><span class="bt">${esc(b.name)}</span>${b.summary?`<span class="bs">${esc(b.summary)}</span>`:''}<span class="bm">${b.field?`<span class="tag">${esc(b.field)}</span>`:''}${b.support_type?`<span class="tag">${esc(b.support_type)}</span>`:''}${b.orgs?`<span class="tag">${esc(b.orgs)}</span>`:''}</span></button>
+<div class="bd"><dl>${row('지원 대상',b.target)}${row('선정 기준',b.criteria)}${row('지원 내용',b.support)}${row('신청 방법',b.apply_method)}${row('신청 기한',b.deadline)}${row('접수 기관',b.receive_org)}${row('문의',b.phone)}</dl>${safeUrl(b.detail_url)?`<a class="go" href="${esc(safeUrl(b.detail_url))}" target="_blank" rel="noopener noreferrer">정부24에서 자세히 보기 ↗</a>`:''}</div></div>`;
+}
+function renderPolicy(){
+  if(!PF)return;
+  $('pol-title').textContent=`${regionName()} 출산·육아 혜택`;
+  $('pol-sub').textContent=`${PF.sido}${PF.sigungu?' '+PF.sigungu:''} · ${AMT[PF.order].split(' ')[0]} 기준`;
+  const d=dueD();
+  const cards=[
+    ['출생','아이맞이지원금',AMT[PF.order],'첫만남이용권과 부모급여를 합친 현금 지원이에요. 출생 후 1년 동안 분기마다 나눠 받아요. '+aimajiNote()],
+    ['매달','아동기본수당','월 20만 원 + 가정보육 30만 원','일반지역 기본 월 20만 원이고, 0~1세를 어린이집 없이 집에서 키우면 월 30만 원이 더해져요. 2027년 7월 시행 예정이에요.'],
+    ['아빠','배우자 출산전후휴가',`${md(addD(d,-50))}부터`,'출산예정일 50일 전부터 출산 후 120일까지 법정 20일을 4번까지 나눠 쓸 수 있어요. 휴직 플랜 탭에서 추천 일정을 볼 수 있어요.'],
+    ['신청','산모·신생아 건강관리',`${ymdK(addD(d,-40))}부터`,'출산예정일 40일 전부터 보건소나 복지로에서 산후도우미 바우처를 신청해요.'],
+    ['휴직','6+6 부모육아휴직제',`${ymdK(addM(d,18))} 전`,'아기가 생후 18개월이 되기 전에 부모가 모두 육아휴직을 쓰면 각자 첫 6개월 급여 상한이 최대 450만 원까지 올라가요.']
+  ];
+  $('pol-national').innerHTML=`<div class="sech" style="margin:0"><h2 style="font-size:19px">꼭 챙길 전국 제도</h2><span>${CHECKED} 확인</span></div>`+cards.map(c=>`<div class="card pc"><div class="ic" style="background:var(--teal2)">${c[0]}</div><div><h3>${c[1]}</h3><div class="amt">${esc(c[2])}</div><p>${esc(c[3])}</p></div></div>`).join('');
+  const q=polQ.trim();
+  const ok=b=>(polF==='all'||(polF==='etc'?!['임신·출산','보육·교육','보건·의료'].includes(b.field):b.field===polF))&&(!q||(b.name+' '+(b.summary||'')).includes(q));
+  const groups=[['sigungu',PF.sigungu?`${PF.sigungu}`:'',`${PF.sido} ${PF.sigungu||''} 시·군·구청과 산하기관`],['sido',PF.sido,'시·도 사업'],['national','전국','정부·공공기관']];
+  let h='',n=0;
+  for(const [sc,label,sub] of groups){
+    if(!label)continue;
+    const list=dedupe(BEN.filter(b=>b.scope===sc&&ok(b))).sort((a,b)=>(a.field==='임신·출산'?0:1)-(b.field==='임신·출산'?0:1)||a.name.localeCompare(b.name,'ko'));
+    n+=list.length;
+    if(!list.length)continue;
+    const max=sc==='national'&&!q&&polF==='all'?12:999;
+    h+=`<div class="bgrp"><h3>${esc(label)} <small>${esc(sub)} · ${list.length}개</small></h3>${list.slice(0,max).map(benCard).join('')}${list.length>max?`<p class="sync" style="text-align:left">전국 혜택 ${list.length-max}개 더 있어요. 검색해서 찾아보세요.</p>`:''}</div>`;
+  }
+  $('pol-count').textContent=`${n}개`;
+  $('pol-f').innerHTML=FIELDS.map(([k,t])=>`<button data-pf="${k}" aria-pressed="${polF===k}">${t}</button>`).join('');
+  $('pol-list').innerHTML=h||`<div class="empty"><b>찾는 혜택이 없어요</b>${BEN.length?'검색어나 분야를 바꿔 보세요.':'지역 혜택을 불러오지 못했어요. 잠시 후 다시 열어 주세요.'}</div>`;
+}
+$('pol-f').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;polF=b.dataset.pf;renderPolicy()});
+$('pol-q').addEventListener('input',e=>{polQ=e.target.value;renderPolicy()});
+$('pol-list').addEventListener('click',e=>{const c=e.target.closest('.bn');if(!c||e.target.closest('a'))return;const k=c.dataset.b;openBen.has(k)?openBen.delete(k):openBen.add(k);c.classList.toggle('open');c.querySelector('button').setAttribute('aria-expanded',openBen.has(k))});
+
+// ---------------- 휴직 플랜 (입력 → 추천) ----------------
+const LP_DEF={pat_days:20,pat_splits:4,pl_months:12,pl_splits:4,use_months:12,center_weeks:2,wife:'leave',wife_return:12,daycare:12,keep_school:true,wage:''};
+let planEdit=false;
+const isWork=d=>d.getDay()!==0&&d.getDay()!==6;
+const nextWork=d=>{while(!isWork(d))d=addD(d,1);return d};
+function workEnd(start,n){let d=nextWork(start),c=1;while(c<n){d=addD(d,1);if(isWork(d))c++}return d}
+function recommend(L){
+  const birth=dueD(),out={pat:[],chunks:[],notes:[],warn:[]};
+  const cw=Math.max(0,Math.min(4,+L.center_weeks||0)),patDays=Math.max(0,Math.min(30,+L.pat_days||0)),pSplit=Math.max(1,Math.min(4,+L.pat_splits||1));
+  const outDay=addD(birth,cw>0?cw*7+3:0);
+  let cursor=outDay;
+  if(patDays>0){
+    if(cw>0&&pSplit>=2&&patDays>5){
+      const e1=workEnd(birth,5);out.pat.push({s:birth,e:e1,days:5,why:'진통·출산·퇴원, 조리원 입소까지 곁에서'});
+      const s2=nextWork(outDay),e2=workEnd(s2,patDays-5);out.pat.push({s:s2,e:e2,days:patDays-5,why:'조리원 퇴소 직후, 집에서 처음 아기를 돌보는 시기'});
+      cursor=addD(e2,1);
+    }else{
+      const e=workEnd(birth,patDays);out.pat.push({s:birth,e,days:patDays,why:pSplit<2?'나눠 쓸 수 없어서 출산일부터 한 번에':'출산부터 연속으로, 산모 회복을 집에서 함께'});
+      cursor=cw>0?outDay:addD(e,1);
+      if(cw>0&&e<outDay)out.notes.push('조리원에 있는 동안은 출근하고, 퇴소일부터 육아휴직을 시작하는 일정이에요.');
+    }
+    if(out.pat.some(p=>p.e>addD(birth,120)))out.warn.push('배우자 출산휴가는 출산 후 120일 안에 모두 써야 해요. 일수나 조리원 기간을 확인해 주세요.');
+  }
+  let left=Math.max(0,Math.min(+L.use_months||0,+L.pl_months||0));
+  const maxCh=Math.max(1,Math.min(5,+L.pl_splits||1)),m18=addM(birth,18),wish=[];
+  if(left>0){const n=Math.min(3,left);wish.push({key:'new',s:cursor,n,title:'신생아 집중 돌봄',why:['밤수유·기저귀 교대','산모 회복 지원','1~3개월차 급여 상한이 가장 높음']});left-=n}
+  const R=+L.wife_return||0;
+  if(left>0&&L.wife!=='home'&&R>0){
+    const s=addM(birth,R),firstEnd=wish[0]?addM(wish[0].s,wish[0].n):cursor;
+    if(s>=firstEnd){const n=Math.min(3,left);wish.push({key:'ret',s,n,title:'아내 복직 직후 돌봄',why:['아내 복직 적응 지원',s<m18?'생후 18개월 안 (6+6 범위)':'어린이집 등원 연습']});left-=n}
+  }
+  const dc=+L.daycare||0;
+  if(left>0&&dc>0){
+    let s=addM(birth,dc);s=new Date(s.getMonth()<=2?s.getFullYear():s.getFullYear()+1,2,2);
+    if(!wish.some(w=>s>=w.s&&s<addM(w.s,w.n))){const n=Math.min(2,left);wish.push({key:'dc',s,n,title:'어린이집 적응기',why:['3월 입소 적응 기간',s<m18?'생후 18개월 안':'']});left-=n}
+  }
+  if(left>0&&L.keep_school){const s=new Date(birth.getFullYear()+7,2,2),n=Math.min(6,left);wish.push({key:'sch',s,n,title:'초등 입학 적응',why:['1학년 1학기 하교 시간 공백','초등 2학년까지 사용 가능']});left-=n}
+  if(left>0&&wish.length){wish[0].n+=left;left=0}
+  wish.sort((a,b)=>a.s-b.s);
+  while(wish.length>maxCh){
+    const i=['dc','sch','ret'].map(k=>wish.findIndex(w=>w.key===k)).find(i=>i>=0);
+    const [w]=wish.splice(i,1);wish[0].n+=w.n;out.notes.push(`나눠 쓸 수 있는 횟수(${maxCh}번)에 맞추려고 '${w.title}' 기간을 첫 휴직에 붙였어요.`);
+  }
+  for(let i=0;i<wish.length;i++){const w=wish[i];if(i>0){const p=wish[i-1];if(w.s<=p.e)w.s=addD(p.e,1)}w.e=addD(addM(w.s,w.n),-1);w.apply=addD(w.s,-30)}
+  out.chunks=wish;
+  const six=L.wife==='leave',wage=Math.max(0,+L.wage||0),pay=[];let mi=0;
+  for(const w of wish)for(let k=0;k<w.n;k++){
+    mi++;const at=addM(w.s,k),in6=six&&at<m18&&mi<=6;
+    const cap=in6?[250,250,300,350,400,450][mi-1]:mi<=3?250:mi<=6?200:160,rate=in6||mi<=6?1:.8;
+    pay.push({mi,at,cap,amt:wage?Math.max(70,Math.min(cap,Math.round(wage*rate))):cap,six:in6});
+  }
+  out.pay=pay;out.total=pay.reduce((a,p)=>a+p.amt,0);out.est=!!wage;
+  if(six)out.notes.push(`아내도 아기 생후 18개월(${ymdK(m18)}) 전에 육아휴직을 쓰면 6+6 부모육아휴직제로 각자 첫 6개월 상한이 올라가요.`);
+  if(six&&(+L.pl_months||0)<=12)out.notes.push('부모가 각각 3개월 이상 육아휴직을 쓰면 각자 1년 6개월까지 늘릴 수 있어요.');
+  if(L.wife==='home')out.notes.push('아내가 집에서 돌봐도 아빠 육아휴직은 쓸 수 있어요. 다만 6+6 특례는 부모가 모두 육아휴직을 써야 적용돼요.');
+  out.notes.push('1~2주 단기 육아휴직(연 1회)은 나눠 쓰는 횟수에 포함되지 않아요. 아기가 아플 때 쓰기 좋아요.');
+  if(+L.pat_days<20||+L.pat_splits<4)out.notes.push('법으로는 배우자 출산휴가 20일, 4번 분할이에요. 회사 안내와 다르면 인사팀에 확인해 보세요.');
+  return out;
+}
+const COLS=['var(--hot)','var(--teal2)','var(--sun)','var(--ok)','#8a6fd1'];
+function planForm(L){
+  const v=k=>L[k]??LP_DEF[k],sel=(k,opts)=>opts.map(([x,t])=>`<option value="${x}"${String(v(k))===String(x)?' selected':''}>${t}</option>`).join('');
+  return `<form class="card pform" id="pf-leave">
+<div><h2 style="font-size:22px">내 휴가 조건 입력</h2><p class="hintp" style="margin-top:6px">회사에서 쓸 수 있는 휴가를 알려주시면, 정부 제도에 맞춰 언제 쓰는 게 좋은지 추천해 드려요.</p></div>
+<h3>배우자 출산휴가</h3>
+<div class="grid2"><label class="f">쓸 수 있는 일수 <small>법정 20일</small><input type="number" name="pat_days" min="0" max="30" value="${v('pat_days')}" inputmode="numeric"></label>
+<label class="f">나눠 쓸 수 있는 횟수<select name="pat_splits">${sel('pat_splits',[[1,'1번 (한 번에)'],[2,'2번'],[3,'3번'],[4,'4번 (법정)']])}</select></label></div>
+<h3>육아휴직</h3>
+<div class="grid2"><label class="f">쓸 수 있는 총 기간 <small>보통 12개월</small><select name="pl_months">${sel('pl_months',[...Array(18)].map((_,i)=>[i+1,(i+1)+'개월']))}</select></label>
+<label class="f">이번에 쓸 계획<select name="use_months">${sel('use_months',[[0,'안 써요'],...[...Array(18)].map((_,i)=>[i+1,(i+1)+'개월'])])}</select></label></div>
+<label class="f">나눠 쓸 수 있는 횟수<select name="pl_splits">${sel('pl_splits',[[1,'1번'],[2,'2번'],[3,'3번'],[4,'4번 (법정)'],[5,'5번']])}</select></label>
+<h3>우리 집 상황</h3>
+<div class="grid2"><label class="f">산후조리원<select name="center_weeks">${sel('center_weeks',[[0,'안 가요'],[1,'1주'],[2,'2주'],[3,'3주'],[4,'4주']])}</select></label>
+<label class="f">아내 계획<select name="wife">${sel('wife',[['leave','육아휴직 쓸 예정'],['work','출산휴가 후 복직'],['home','집에서 돌봄 (전업·프리랜서)']])}</select></label></div>
+<div class="grid2"><label class="f">아내 복직 시기 <small>생후 개월</small><select name="wife_return">${sel('wife_return',[[0,'미정'],...[3,4,6,9,12,13,15,18,24].map(m=>[m,m+'개월'])])}</select></label>
+<label class="f">어린이집 시작 <small>생후 개월</small><select name="daycare">${sel('daycare',[[0,'미정'],...[6,9,12,15,18,24,36].map(m=>[m,m+'개월'])])}</select></label></div>
+<label class="chk"><input type="checkbox" name="keep_school"${v('keep_school')?' checked':''}>초등 입학 때 쓸 육아휴직을 일부 남겨둘래요</label>
+<label class="f">월 통상임금 (선택) <small>만 원 단위, 예상 급여 계산에만 써요</small><input type="number" name="wage" min="0" max="3000" value="${esc(v('wage'))}" inputmode="numeric" placeholder="예: 380"></label>
+<button class="btn" type="submit" style="margin-top:4px">추천 일정 만들기</button>
+${LP?'<button class="btn" type="button" id="pf-leave-cancel" style="background:var(--soft);color:var(--ink);margin-top:0">취소</button>':''}
+</form>`;
+}
+function yearBars(r){
+  const segs=[...r.pat.map(p=>({s:p.s,e:p.e,c:'var(--ink)'})),...r.chunks.map((w,i)=>({s:w.s,e:w.e,c:COLS[i%COLS.length]}))];
+  if(!segs.length)return '';
+  const ys=[...new Set(segs.flatMap(g=>{const a=[];for(let y=g.s.getFullYear();y<=g.e.getFullYear();y++)a.push(y);return a}))].sort();
+  const pos=(d,y)=>Math.max(0,Math.min(100,(d-new Date(y,0,1))/(new Date(y+1,0,1)-new Date(y,0,1))*100));
+  return `<div class="ybar">${ys.map(y=>`<div class="yrow"><span>${y}</span><div class="ytrack">${segs.filter(g=>g.s.getFullYear()<=y&&g.e.getFullYear()>=y).map(g=>{const a=pos(g.s,y),b=pos(addD(g.e,1),y);return `<i style="left:${a}%;width:${Math.max(1.5,b-a)}%;background:${g.c}"></i>`}).join('')}</div></div>`).join('')}<div class="yrow"><span></span><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mute)"><span>1월</span><span>4월</span><span>7월</span><span>10월</span><span>12월</span></div></div></div>`;
+}
+function renderPlan(){
+  if(!PF)return;
+  const root=$('plan-root');
+  if(!LP||planEdit){if(!root.querySelector('#pf-leave'))root.innerHTML=planForm(LP||{});return}
+  const r=recommend(LP),months=r.chunks.reduce((a,w)=>a+w.n,0),patD=r.pat.reduce((a,p)=>a+p.days,0);
+  const steps=[
+    ...r.pat.map(p=>({c:'var(--ink)',n:p.days+'일',t:'배우자 출산휴가',w:p.s.getTime()===p.e.getTime()?ymdK(p.s):`${ymdK(p.s)} ~ ${md(p.e)}`,p:p.why,chips:['급여 100% (회사·정부 지원)']})),
+    ...r.chunks.map((w,i)=>({c:COLS[i%COLS.length],n:(i+1)+'차',t:`육아휴직 ${w.n}개월 · ${w.title}`,w:`${ymK(w.s)} ~ ${ymK(w.e)} · 생후 ${Math.max(0,Math.round((w.s-dueD())/2629746e3))}~${Math.round((addD(w.e,1)-dueD())/2629746e3)}개월`,p:`회사 신청 마감: ${ymdK(w.apply)} (시작 30일 전)`,chips:w.why.filter(Boolean)}))
+  ];
+  root.innerHTML=`<div class="rec-top"><div><h2 style="font-size:22px">${esc(PF.nickname||'우리 아기')} 맞춤 휴가·휴직 추천</h2><p class="hintp" style="margin-top:6px">예정일 ${ymdK(dueD())} 기준 · 정부 제도와 입력한 조건으로 계산했어요</p></div><button class="sbtn ghost" id="plan-edit">조건 수정</button></div>
+<div class="sum"><div><b>${patD}일</b><span>출산휴가</span></div><div><b>${months}개월</b><span>육아휴직 ${r.chunks.length}번</span></div><div><b>${r.total?(r.est?'약 ':'최대 ')+r.total.toLocaleString()+'만':'-'}</b><span>${r.est?'예상 급여 합계':'급여 상한 합계'}</span></div></div>
+${r.warn.map(w=>`<div class="note" style="background:light-dark(#fde7ec,#3a1720)"><b>확인이 필요해요</b>${esc(w)}</div>`).join('')}
+<div class="card">${yearBars(r)}</div>
+<ol class="plan card sec" style="padding-top:18px">${steps.map((x,i)=>`<li${i===steps.length-1?' style="padding-bottom:0"':''}><div class="n" style="background:${x.c};${x.c==='var(--sun)'?'color:#13242b':''}">${esc(x.n)}</div><div><h3>${esc(x.t)}</h3><div class="when">${esc(x.w)}</div><p>${esc(x.p)}</p>${x.chips.length?`<div class="why">${x.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}</div></li>`).join('')||'<li><div>육아휴직을 쓰지 않는 조건이에요.</div></li>'}</ol>
+${r.pay.length?`<details class="card sec"><summary style="font-weight:700;cursor:pointer;min-height:32px">월별 예상 육아휴직 급여 보기</summary><table class="paytbl"><thead><tr><th>회차</th><th>시기</th><th class="r">${r.est?'예상':'상한'}</th></tr></thead><tbody>${r.pay.map(p=>`<tr><td>${p.mi}개월째${p.six?' · 6+6':''}</td><td>${ymK(p.at)}</td><td class="r">${p.amt}만 원</td></tr>`).join('')}</tbody></table><p class="hintp" style="margin-top:8px">1~6개월 통상임금 100%(상한 250·200만 원), 7개월째부터 80%(상한 160만 원), 하한 70만 원 기준의 추정치예요. 6+6은 아내도 같은 기간 안에 육아휴직을 쓸 때 적용돼요.</p></details>`:''}
+${r.notes.map(n=>`<div class="note" style="background:var(--soft)">${esc(n)}</div>`).join('')}`;
+}
+$('plan-root').addEventListener('click',e=>{
+  if(e.target.id==='plan-edit'){planEdit=true;renderPlan();$('plan-root').scrollIntoView({block:'start'})}
+  if(e.target.id==='pf-leave-cancel'){planEdit=false;renderPlan()}
+});
+$('plan-root').addEventListener('submit',async e=>{
+  if(e.target.id!=='pf-leave')return;e.preventDefault();
+  const f=new FormData(e.target),num=(k,lo,hi,d)=>{const n=parseInt(f.get(k),10);return Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):d};
+  const L={pat_days:num('pat_days',0,30,20),pat_splits:num('pat_splits',1,4,4),pl_months:num('pl_months',1,18,12),pl_splits:num('pl_splits',1,5,4),
+    use_months:num('use_months',0,18,12),center_weeks:num('center_weeks',0,4,2),wife:['leave','work','home'].includes(f.get('wife'))?f.get('wife'):'leave',
+    wife_return:num('wife_return',0,24,12),daycare:num('daycare',0,36,12),keep_school:f.get('keep_school')==='on',wage:f.get('wage')?num('wage',0,3000,0):''};
+  if(L.use_months>L.pl_months)L.use_months=L.pl_months;
+  const b=e.target.querySelector('button[type=submit]');b.disabled=true;
+  const {error}=await sb.rpc('update_leave_profile',{p:L});b.disabled=false;
+  if(error)return toast(KO(error));
+  LP=L;HH.leave_profile=L;planEdit=false;renderPlan();toast('추천 일정을 만들었어요');window.scrollTo({top:0});
+});
+
 
 // ---------------- 로그인 · 가족 공간 ----------------
-const GV=['loading','config','login','signup','reset','newpw','house'];
+const GV=['loading','config','login','signup','reset','newpw','house','profile'];
 function gview(v){GV.forEach(x=>$('g-'+x).classList.toggle('on',x===v));$('app').hidden=true;$('gate').hidden=false;gmsg('');const f=$('g-'+v).querySelector('input');if(f&&innerWidth>700)f.focus()}
 function gmsg(t,ok){const e=$('gmsg');e.textContent=t||'';e.className='gmsg'+(t?(ok?' ok':' err'):'')}
 const KO=e=>{const m=(e&&(e.message||e.error_description))||'';
@@ -257,6 +489,50 @@ else{
     $('hh-code').value='';enter()})});
   $('hh-create').addEventListener('submit',e=>{e.preventDefault();busy(e.target,async()=>{
     const {error}=await sb.rpc('create_household',{p_name:$('hh-name').value.trim()});if(error)throw error;enter()})});
+  // ---- 맞춤 정보 입력 ----
+  async function loadRegions(){
+    if(REG)return REG;
+    const {data,error}=await sb.from('regions').select('sido,sigungu').limit(1000);
+    if(error)throw error;
+    REG=new Map();
+    for(const r of data){if(!REG.has(r.sido))REG.set(r.sido,new Set());if(r.sigungu)REG.get(r.sido).add(r.sigungu)}
+    return REG;
+  }
+  function fillSgg(sido,cur){
+    const set=REG&&REG.get(sido),list=set?[...set].sort((a,b)=>a.localeCompare(b,'ko')):[];
+    $('pf-sgg').innerHTML=list.length?'<option value="">선택</option>'+list.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join(''):'<option value="">(시·군·구 없음)</option>';
+    $('pf-sgg').disabled=!list.length;
+  }
+  async function showProfileWith(pre){const keep=PF;PF=pre;try{await showProfile(true)}finally{PF=keep}}
+  async function showProfile(first){
+    gview('profile');$('pf-cancel').hidden=!!first;
+    const p=PF||{};
+    $('pf-nick').value=p.nickname||'';$('pf-due').value=p.due||'';
+    const t=today();$('pf-due').min=ymd(addD(t,-60));$('pf-due').max=ymd(addD(t,300));
+    document.querySelectorAll('#pf-sex input').forEach(i=>i.checked=i.value===p.sex);
+    $('pf-order').value=String(p.order||1);
+    try{
+      await loadRegions();
+      const sidos=[...REG.keys()].sort((a,b)=>a.localeCompare(b,'ko'));
+      $('pf-sido').innerHTML='<option value="">선택</option>'+sidos.map(x=>`<option${x===p.sido?' selected':''}>${esc(x)}</option>`).join('');
+      fillSgg(p.sido,p.sigungu);
+    }catch(e){gmsg('지역 목록을 불러오지 못했어요. 새로고침해 주세요.')}
+  }
+  $('pf-sido').addEventListener('change',e=>fillSgg(e.target.value,''));
+  $('pf-cancel').addEventListener('click',()=>{$('gate').hidden=true;$('app').hidden=false;gmsg('')});
+  $('fam-edit').addEventListener('click',()=>showProfile(false));
+  $('g-profile').addEventListener('submit',e=>{e.preventDefault();busy(e.target,async()=>{
+    const due=$('pf-due').value,sex=document.querySelector('#pf-sex input:checked')?.value,sido=$('pf-sido').value,sgg=$('pf-sgg').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(due))return gmsg('출산 예정일을 골라 주세요.');
+    const dd=Math.round((dOf(due)-today())/864e5);if(dd<-60||dd>300)return gmsg('출산 예정일을 다시 확인해 주세요.');
+    if(!sex)return gmsg('아기 성별을 골라 주세요. 모르면 "아직 몰라요"를 골라 주세요.');
+    if(!sido)return gmsg('사는 시·도를 골라 주세요.');
+    if(!$('pf-sgg').disabled&&!sgg)return gmsg('사는 시·군·구를 골라 주세요.');
+    const {error}=await sb.rpc('update_household_profile',{p_due:due,p_sex:sex,p_order:+$('pf-order').value,p_sido:sido,p_sigungu:sgg||null,p_nickname:$('pf-nick').value.trim()||null});
+    if(error)throw error;
+    ME=null;await enter();
+  })});
+
   const logout=async()=>{try{if(chan)await sb.removeChannel(chan)}catch(e){}await sb.auth.signOut();location.replace(here())};
   $('hh-logout').addEventListener('click',logout);
   $('logout').addEventListener('click',logout);
@@ -280,11 +556,15 @@ else{
       const {data:{user},error:ue}=await sb.auth.getUser();
       if(ue||!user){gview('login');return}
       ME=user;cleanUrl();
-      const {data,error}=await sb.from('household_members').select('household_id,role,households(id,name,invite_code,invite_expires_at)').eq('user_id',ME.id).maybeSingle();
+      const {data,error}=await sb.from('household_members').select('household_id,role,households(id,name,invite_code,invite_expires_at,due_date,baby_sex,birth_order,sido,sigungu,nickname,leave_profile)').eq('user_id',ME.id).maybeSingle();
       if(error)throw error;
       if(!data){gview('house');return}
       HID=data.household_id;ROLE=data.role;HH=data.households;
-      await loadAll();
+      PF=HH.due_date&&HH.baby_sex&&HH.sido?{due:HH.due_date,sex:HH.baby_sex,order:HH.birth_order||1,sido:HH.sido,sigungu:HH.sigungu,nickname:HH.nickname}:null;
+      if(!PF){await showProfileWith({due:HH.due_date,sex:HH.baby_sex,order:HH.birth_order||1,sido:HH.sido,sigungu:HH.sigungu,nickname:HH.nickname});return}
+      LP=HH.leave_profile&&typeof HH.leave_profile==='object'?HH.leave_profile:null;
+      applyProfile();
+      await Promise.all([loadAll(),loadBenefits()]);
       const {count}=await sb.from('household_members').select('user_id',{count:'exact',head:true}).eq('household_id',HID);
       HH.members=count||1;
       lastBadges=null;renderAll();renderFamily();
@@ -311,5 +591,6 @@ function renderFamily(){
   const exp=new Date(HH.invite_expires_at),left=Math.ceil((exp-Date.now())/864e5);
   $('fam-exp').textContent=left>0?`아내분이 가입 후 이 코드를 입력하면 같은 공간에 들어와요. ${exp.getMonth()+1}월 ${exp.getDate()}일까지 유효해요.`:'코드가 만료됐어요. 새 코드를 만들어 주세요.';
   $('fam-regen').hidden=ROLE!=='owner';
+  if(PF){const d=dueD();$('fam-prof').textContent=`${PF.nickname?PF.nickname+' · ':''}${SEXK[PF.sex]} · ${AMT[PF.order].split(' ')[0]} · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} · ${PF.sido} ${PF.sigungu||''}`}
 }
 })();
