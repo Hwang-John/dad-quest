@@ -271,8 +271,8 @@ function dedupe(list){
   // '(기흥구)·(수지구)'처럼 구별로 나뉜 같은 사업은 하나로 묶어요
   const m=new Map();
   for(const b of list){
-    const k=b.scope+'|'+b.name.replace(/\s*\([^)]*\)\s*$/,'').trim();
-    if(!m.has(k))m.set(k,{...b,name:b.name.replace(/\s*\((?:[가-힣]+구)\)\s*$/,'').trim(),orgsSet:new Set()});
+    const base=b.name.replace(/\s*\((?:[가-힣]+구)\)\s*$/,'').trim(),k=b.scope+'|'+base;
+    if(!m.has(k))m.set(k,{...b,name:base,orgsSet:new Set()});
     const g=m.get(k);const o=(b.dept?b.dept:b.org_name)||'';if(o)g.orgsSet.add(o);
   }
   return [...m.values()].map(g=>({...g,orgs:[...g.orgsSet].slice(0,3).join(', ')}));
@@ -591,9 +591,9 @@ else{
       chan.on('postgres_changes',{event:'*',schema:'public',table:t,filter:'household_id=eq.'+HID},reload);
     chan.subscribe(st=>setSync(st==='SUBSCRIBED'?`실시간 동기화 중 · ${HH.name}`:st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'실시간 연결이 끊겼어요 · 새로고침하면 다시 연결돼요':'연결 중'));
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&HID)reload()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&HID&&PF)reload()});
 }
-setInterval(()=>{if(HID&&!document.hidden){renderHero();renderNext();reload()}},60000);
+setInterval(()=>{if(HID&&PF&&!document.hidden){renderHero();renderNext();reload()}},60000);
 function renderFamily(){
   if(!HH)return;
   $('fam-name').textContent=HH.name;
