@@ -247,6 +247,13 @@ main{padding:18px 0 40px}
 .next p{margin:2px 0 0;font-size:14px}
 .sync{font-size:12px;color:var(--mute);text-align:right;margin-top:6px}
 .focus{display:grid;gap:8px}
+.qsearch{position:relative;margin-bottom:10px}
+.qsearch svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.qsearch input{width:100%;font:16px "Noto Sans KR",sans-serif;padding:12px 14px 12px 42px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:50px}
+.qsearch input:focus{border-color:var(--teal2)}
+.searching #nextbox,.searching #sync,.searching #focus-sec{display:none}
+.qhit{font-size:13px;color:var(--mute);margin:14px 0 -6px}
+mark{background:color-mix(in srgb,var(--sun) 55%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .chips{display:flex;gap:8px;padding:2px 0 4px}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px 6px 8px;min-height:44px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:center}
 .chip small{font-size:12px;color:var(--mute);font-weight:400}
@@ -266,10 +273,11 @@ main{padding:18px 0 40px}
 <div class="wrap">
 
 <section class="view on" id="v-quest" role="tabpanel" aria-label="퀘스트">
+    <div class="qsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qq" type="search" placeholder="퀘스트 검색 (예: 카시트, 출생신고, 메모 내용)" aria-label="퀘스트 검색" autocomplete="off"></div>
   <div class="next" id="nextbox"><div class="big" id="nxd">D-</div><div><h2 id="nx">다음 마감</h2><p id="nxs"></p></div></div>
   <div class="sync" id="sync">저장소 연결 중</div>
 
-  <div class="sec">
+  <div class="sec" id="focus-sec">
     <div class="sech"><h2>지금 할 미션</h2><span>마감이 가까운 순</span></div>
     <ul class="list focus" id="focus"></ul>
   </div>
