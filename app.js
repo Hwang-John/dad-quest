@@ -38,7 +38,7 @@ function applyProfile(){
   const d=dueD();
   for(const k in DLOFF){const x=addD(d,DLOFF[k]);DL[k]=ymd(x);DLN[k]=`${md(x)} · ${40+DLOFF[k]/7}주`}
   document.documentElement.dataset.baby=PF.sex||'unknown';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content',PF.sex==='girl'?'#b3406a':PF.sex==='boy'?'#1d5296':'#0f5560');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',PF.sex==='girl'?'#FADADD':PF.sex==='boy'?'#BFE3F5':'#0f5560');
 }
 
 const BASE=[];
